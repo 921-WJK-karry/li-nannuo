@@ -1,0 +1,64 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-AI 聊天助手（基本 AI 应用：调用硅基流动接口，后端代理，历史本地保存）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-AI助手 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_ai_chat.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头 -->
+    <header class="LNN_chat_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">3:00</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_chat_nav">
+            <button class="LNN_back_btn" id="LNN_btnBack" aria-label="返回">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="LNN_chat_title_box">
+                <h1 class="LNN_chat_title">AI 天气小助手</h1>
+                <p class="LNN_chat_sub" id="LNN_modelName">硅基流动 · 在线</p>
+            </div>
+            <button class="LNN_clear_btn" id="LNN_btnClear" aria-label="清空会话">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 消息区 -->
+    <main class="LNN_chat_body" id="LNN_chatBody">
+        <div class="LNN_msg LNN_msg_ai">
+            <div class="LNN_msg_avatar">🤖</div>
+            <div class="LNN_msg_bubble">你好！我是准点天气的 AI 小助手，可以问我天气知识、穿衣建议或出行规划～</div>
+        </div>
+    </main>
+
+    <!-- 输入区 -->
+    <footer class="LNN_chat_foot">
+        <div class="LNN_input_bar">
+            <input class="LNN_chat_input" type="text" id="LNN_chatInput" placeholder="输入消息，回车发送…" maxlength="500">
+            <button class="LNN_send_btn" id="LNN_btnSend" aria-label="发送">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+        <p class="LNN_chat_hint">内容由 AI 生成，仅供参考 · <a class="LNN_quicknav_a" href="nav.html">项目导航</a></p>
+    </footer>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_ai_chat.js"></script>
+</body>
+</html>

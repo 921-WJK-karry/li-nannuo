@@ -89,3 +89,32 @@
 - 失败响应（密码过弱）：`{ "code": 1, "msg": "密码须为 6~20 位且同时包含字母和数字", "data": null }`
 - 说明：密码经 bcrypt.hash(saltRounds=10) 加密后存入 lnn_user.LNN_password，不存明文
 - 修改时间：2026-12-04
+
+### 3. POST /api/lnn_ai_chat（AI 聊天，硅基流动代理）
+- 请求参数（JSON body）：
+
+```json
+{ "messages": [ { "role": "user", "content": "明天穿什么衣服合适？" } ] }
+```
+
+- 成功响应：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "reply": "建议穿……",
+    "model": "Qwen/Qwen2.5-7B-Instruct"
+  }
+}
+```
+
+- 失败响应（参数缺失）：`{ "code": 1, "msg": "messages 不能为空", "data": null }`
+- 失败响应（上游异常）：`{ "code": 2, "msg": "AI 服务返回异常：…", "data": null }`
+- 说明：后端读取 .env 的 SILICONFLOW_API_KEY 与 SILICONFLOW_BASE_URL（默认 https://api.siliconflow.cn/v1）
+  转发 {BASE_URL}/chat/completions（OpenAI 兼容），模型取 SILICONFLOW_MODEL
+  （已切换为 deepseek-ai/DeepSeek-V4-Flash，2026-12-04 实测可用，带 reasoning_content 思考链字段）；
+  另有 SILICONFLOW_VISION_MODEL（Qwen/Qwen3-VL-8B-Instruct）与 AI_PROVIDER（siliconflow/qiniu）预留；
+  仅保留最近 12 条消息、单条 2000 字截断；key 不下发前端
+- 修改时间：2026-12-04（记录 39 改为 BASE_URL 变量拼接；记录 40 默认模型切换 DeepSeek-V4-Flash）

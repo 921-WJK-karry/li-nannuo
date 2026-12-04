@@ -83,6 +83,55 @@ LNN_app.post('/api/lnn_database_connect', async function (LNN_req, LNN_res) {
     }
 });
 
+/**
+ * 功能：AI 聊天接口，代理转发硅基流动（SiliconFlow）OpenAI 兼容对话接口；
+ *       API Key 仅存 .env，绝不下发到前端
+ * 路由：POST /api/lnn_ai_chat  body: { messages: [{role, content}, ...] }
+ */
+LNN_app.post('/api/lnn_ai_chat', async function (LNN_req, LNN_res) {
+    const LNN_body = LNN_req.body || {};
+    const LNN_messages = Array.isArray(LNN_body.messages) ? LNN_body.messages : null;
+    if (!LNN_messages || LNN_messages.length === 0) {
+        return LNN_res.json({ code: 1, msg: 'messages 不能为空', data: null });
+    }
+    // 只保留 role/content 字段，限制历史长度，防止超长请求
+    const LNN_clean = LNN_messages
+        .filter(function (LNN_m) { return LNN_m && (LNN_m.role === 'user' || LNN_m.role === 'assistant' || LNN_m.role === 'system'); })
+        .slice(-12)
+        .map(function (LNN_m) { return { role: LNN_m.role, content: String(LNN_m.content).slice(0, 2000) }; });
+
+    try {
+        // 接入地址与模型均来自 .env（AI_PROVIDER 预留：siliconflow / qiniu）
+        const LNN_base = (process.env.SILICONFLOW_BASE_URL || 'https://api.siliconflow.cn/v1').replace(/\/+$/, '');
+        const LNN_model = process.env.SILICONFLOW_MODEL || 'Qwen/Qwen2.5-7B-Instruct';
+        const LNN_ret = await fetch(LNN_base + '/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + process.env.SILICONFLOW_API_KEY
+            },
+            body: JSON.stringify({
+                model: LNN_model,
+                messages: LNN_clean,
+                temperature: 0.7,
+                max_tokens: 800,
+                stream: false
+            })
+        });
+        const LNN_data = await LNN_ret.json();
+        if (!LNN_ret.ok || !LNN_data.choices || !LNN_data.choices[0]) {
+            console.error('[LNN_server] AI 接口返回异常：' + JSON.stringify(LNN_data).slice(0, 300));
+            return LNN_res.json({ code: 2, msg: 'AI 服务返回异常：' + (LNN_data.message || LNN_ret.status), data: null });
+        }
+        const LNN_reply = LNN_data.choices[0].message.content;
+        console.log('[LNN_server] AI 回复成功，长度 ' + LNN_reply.length);
+        LNN_res.json({ code: 0, msg: 'ok', data: { reply: LNN_reply, model: LNN_data.model } });
+    } catch (LNN_e) {
+        console.error('[LNN_server] AI 请求失败：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: 'AI 请求失败：' + LNN_e.message, data: null });
+    }
+});
+
 LNN_app.listen(LNN_PORT, function () {
     console.log('[LNN_server] 准点天气后端已启动：http://localhost:' + LNN_PORT);
 });

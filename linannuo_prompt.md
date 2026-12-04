@@ -373,3 +373,39 @@
 > 请初始化本项目：1、git init + .gitignore（排除 node_modules、.env）+ 首次提交 2、按 AGENTS.md 规则创建前后端目录骨架、安装依赖 3、完成的 html 页面的超链接，有 canvas 背景动画，主体是页面链接导航，页面美观 4、创建 readme.md，在根目录下，包括学号、姓名。（项目此前已初始化完成，本次补做：导航门户页 nav.html（Canvas 粒子背景动画+全站页面链接卡片）、根目录 readme.md；.gitignore/目录骨架/依赖此前已就绪）
 
 ---
+
+## 记录 37
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 创建运行后台的 bat 文件，放在项目根目录：1、自动切换到 backend 目录再启动（用 %~dp0，双击时不受当前路径影响）2、使用 chcp 65001 避免中文日志乱码 3、启动命令与 package.json 中的脚本保持一致 4、结尾加 pause，出错时窗口不关闭。
+
+---
+
+## 记录 38
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 使用硅基流动API key创建基本AI应用:AI聊天。Api-key：sk-ayqz...（基本AI聊天应用 ai.html：后端代理转发硅基流动 OpenAI 兼容接口，key 存 .env 不入前端代码；聊天界面含历史/清空/回车发送；接口 POST /api/lnn_ai_chat 记录到 LNN_interface.md；首页页脚加入口）
+
+---
+
+## 记录 39
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> # 硅基流动 API Key / SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1 / SILICONFLOW_MODEL=Qwen/Qwen2.5-7B-Instruct / SILICONFLOW_VISION_MODEL=Qwen/Qwen3-VL-8B-Instruct / AI_PROVIDER=siliconflow（按此结构更新 .env，server.js AI 接口改用 BASE_URL 变量拼接）
+
+---
+
+## 记录 40
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 用户提供了硅基流动官方 curl 示例（POST https://api.siliconflow.cn/v1/chat/completions，模型 deepseek-ai/DeepSeek-V4-Flash，system"你是一个有用的助手"+ user"你好，请介绍一下你自己"），要求验证该模型可用性（用已有 API Key 实测）
+
+---
