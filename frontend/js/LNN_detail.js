@@ -33,6 +33,7 @@ var LNN_DEFAULT_CITY = { temp: 10, range: '5~15°', desc: '多云', icon: 'cloud
     life: { 穿衣: '温度适中，建议穿薄外套。', 洗车: '适合洗车。', 运动: '适合户外运动。', 紫外线: '紫外线中等。' } };
 
 var LNN_LIFE_ICONS = { '穿衣': '🧥', '洗车': '🚗', '运动': '🏃', '紫外线': '☀️' };
+var LNN_API_BASE = 'http://localhost:8324';   // 后端地址（评分项10：详情接口）
 
 /**
  * 功能：全局轻提示 toast，2 秒后自动消失
@@ -62,9 +63,19 @@ function LNN_getCityParam() {
 
 /**
  * 功能：渲染详情内容（当前天气大卡 + 气象要素六宫格 + 生活指数）
+ *       LNN_api 为详情接口返回的数据对象（可选），无则回退本地模拟数据
  */
-function LNN_renderDetail(LNN_city) {
-    var LNN_d = LNN_CITY_DATA[LNN_city] || LNN_DEFAULT_CITY;
+function LNN_renderDetail(LNN_city, LNN_api) {
+    var LNN_d;
+    if (LNN_api) {
+        LNN_d = {
+            temp: LNN_api.temp, range: LNN_api.range, desc: LNN_api.weather, icon: LNN_api.icon,
+            hum: LNN_api.hum, wind: LNN_api.wind, pres: LNN_api.pres, vis: LNN_api.vis,
+            feels: LNN_api.feels, rain: LNN_api.rain, aqi: LNN_api.aqi, life: LNN_api.life
+        };
+    } else {
+        LNN_d = LNN_CITY_DATA[LNN_city] || LNN_DEFAULT_CITY;
+    }
     document.getElementById('LNN_detailCity').textContent = LNN_city;
     document.getElementById('LNN_detailIcon').src = 'frontend/images/' + LNN_d.icon + '.svg';
     document.getElementById('LNN_detailIcon').alt = LNN_d.desc;
@@ -115,21 +126,63 @@ function LNN_renderDetail(LNN_city) {
 }
 
 /**
- * 功能：渲染相关推荐（除当前城市外随机取 6 个，点击切换详情并更新 URL 参数）
+ * 功能：调用详情接口 GET /api/lnn_city_detail?city=xx（MySQL 数据驱动，评分项10），
+ *       成功返回数据对象，失败返回 null（前端回退本地模拟）
  */
-function LNN_renderReco(LNN_cur) {
-    var LNN_names = Object.keys(LNN_CITY_DATA).filter(function (LNN_n) {
-        return LNN_n !== LNN_cur;
-    }).slice(0, 6);
+function LNN_fetchDetail(LNN_city) {
+    const LNN_url = LNN_API_BASE + '/api/lnn_city_detail?city=' + encodeURIComponent(LNN_city);
+    console.log('[LNN_detail] 请求详情接口：' + LNN_url);
+    return fetch(LNN_url)
+        .then(function (LNN_r) { return LNN_r.json(); })
+        .then(function (LNN_j) {
+            console.log('[LNN_detail] 详情接口响应：', LNN_j);
+            return (LNN_j.code === 0 && LNN_j.data) ? LNN_j.data : null;
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_detail] 详情接口请求失败，回退本地模拟：' + LNN_e.message);
+            return null;
+        });
+}
+
+/**
+ * 功能：调用列表接口 GET /api/lnn_city_list 取相关推荐城市（排除当前城市取 6 个），失败返回 null
+ */
+function LNN_fetchReco() {
+    return fetch(LNN_API_BASE + '/api/lnn_city_list?page=1&size=100')
+        .then(function (LNN_r) { return LNN_r.json(); })
+        .then(function (LNN_j) {
+            return (LNN_j.code === 0 && LNN_j.data && LNN_j.data.list) ? LNN_j.data.list : null;
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_detail] 列表接口请求失败，回退本地模拟：' + LNN_e.message);
+            return null;
+        });
+}
+
+/**
+ * 功能：渲染相关推荐（除当前城市外取 6 个，点击切换详情并更新 URL 参数）
+ */
+function LNN_renderReco(LNN_cur, LNN_apiList) {
+    var LNN_items;
+    if (LNN_apiList && LNN_apiList.length > 1) {
+        LNN_items = LNN_apiList.filter(function (LNN_c) { return LNN_c.city !== LNN_cur; }).slice(0, 6)
+            .map(function (LNN_c) {
+                return { city: LNN_c.city, icon: LNN_c.icon, temp: LNN_c.temp, desc: LNN_c.weather };
+            });
+    } else {
+        LNN_items = Object.keys(LNN_CITY_DATA).filter(function (LNN_n) { return LNN_n !== LNN_cur; })
+            .slice(0, 6).map(function (LNN_n) {
+                return { city: LNN_n, icon: LNN_CITY_DATA[LNN_n].icon, temp: LNN_CITY_DATA[LNN_n].temp, desc: LNN_CITY_DATA[LNN_n].desc };
+            });
+    }
 
     var LNN_html = '';
-    LNN_names.forEach(function (LNN_n) {
-        var LNN_d = LNN_CITY_DATA[LNN_n];
-        LNN_html += '<a class="LNN_reco_card" href="detail.html?city=' + encodeURIComponent(LNN_n) + '" data-city="' + LNN_n + '">' +
-            '<span class="LNN_reco_city">' + LNN_n + '</span>' +
-            '<img src="frontend/images/' + LNN_d.icon + '.svg" alt="' + LNN_d.desc + '">' +
-            '<span class="LNN_reco_t">' + LNN_d.temp + '°</span>' +
-            '<span class="LNN_reco_w">' + LNN_d.desc + '</span>' +
+    LNN_items.forEach(function (LNN_it) {
+        LNN_html += '<a class="LNN_reco_card" href="detail.html?city=' + encodeURIComponent(LNN_it.city) + '" data-city="' + LNN_it.city + '">' +
+            '<span class="LNN_reco_city">' + LNN_it.city + '</span>' +
+            '<img src="frontend/images/' + LNN_it.icon + '.svg" alt="' + LNN_it.desc + '">' +
+            '<span class="LNN_reco_t">' + LNN_it.temp + '°</span>' +
+            '<span class="LNN_reco_w">' + LNN_it.desc + '</span>' +
             '</a>';
     });
     document.getElementById('LNN_recoList').innerHTML = LNN_html;
@@ -141,12 +194,22 @@ function LNN_renderReco(LNN_cur) {
         LNN_e.preventDefault();
         var LNN_next = LNN_card.getAttribute('data-city');
         history.replaceState(null, '', 'detail.html?city=' + encodeURIComponent(LNN_next));
-        LNN_renderDetail(LNN_next);
-        LNN_renderReco(LNN_next);
-        localStorage.setItem('LNN_lastCity', LNN_next);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        LNN_switchCity(LNN_next);
         LNN_toast('已切换到 ' + LNN_next + ' 的天气');
     });
+}
+
+/**
+ * 功能：切换城市详情（接口取数 → 渲染 → 相关推荐 → 记录本地存储）
+ */
+function LNN_switchCity(LNN_next) {
+    LNN_renderDetail(LNN_next);
+    LNN_fetchReco().then(function (LNN_list) { LNN_renderReco(LNN_next, LNN_list); });
+    LNN_fetchDetail(LNN_next).then(function (LNN_api) {
+        if (LNN_api) { LNN_renderDetail(LNN_next, LNN_api); }
+    });
+    localStorage.setItem('LNN_lastCity', LNN_next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /**
@@ -172,7 +235,7 @@ function LNN_initButtons() {
 }
 
 /**
- * 功能：页面初始化入口（URL 传参 → 渲染详情 → 相关推荐 → 记录本地存储）
+ * 功能：页面初始化入口（URL 传参 → 先本地渲染 → 接口取数覆盖渲染 → 相关推荐 → 记录本地存储）
  */
 function LNN_initDetailPage() {
     console.log('[LNN_detail] 详情页初始化，URL 参数：' + location.search);
@@ -180,6 +243,11 @@ function LNN_initDetailPage() {
     LNN_initButtons();
     LNN_renderDetail(LNN_city);
     LNN_renderReco(LNN_city);
+    // 详情接口（评分项10）：接口成功后用真实数据库数据覆盖本地模拟渲染
+    LNN_fetchDetail(LNN_city).then(function (LNN_api) {
+        if (LNN_api) { LNN_renderDetail(LNN_city, LNN_api); }
+    });
+    LNN_fetchReco().then(function (LNN_list) { LNN_renderReco(LNN_city, LNN_list); });
     localStorage.setItem('LNN_lastCity', LNN_city);
 }
 

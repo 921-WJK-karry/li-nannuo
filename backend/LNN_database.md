@@ -378,3 +378,102 @@ CREATE TABLE IF NOT EXISTS LNN_kb_chunk (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- 种子数据：backend/kb/ 下 2 个内置知识文件（准点天气产品知识手册.txt 4 块、
 -- 准点天气常见问题FAQ.docx 3 块）启动时空库自动解析入库，含 bge-m3 1024 维向量 JSON
+
+
+---
+
+## 记录 7（2026-12-04 | GLM-5.3-Flash）：后台管理新增两张表（评分项12/13）
+
+> 执行顺序：LNN_city 先建（收藏种子按城市名查 id），LNN_favorite_city 后建；均由 backend/server.js 启动时自动执行，空表时插入种子数据。
+
+### LNN_city 建表 SQL
+
+`sql
+CREATE TABLE IF NOT EXISTS LNN_city (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_name VARCHAR(30) NOT NULL UNIQUE,
+  LNN_province VARCHAR(30) NOT NULL,
+  LNN_region VARCHAR(10) NOT NULL,
+  LNN_icon VARCHAR(20) NOT NULL,
+  LNN_weather VARCHAR(30) NOT NULL,
+  LNN_low INT NOT NULL,
+  LNN_high INT NOT NULL,
+  LNN_temp INT NOT NULL,
+  LNN_aqi INT NOT NULL,
+  LNN_aqi_text VARCHAR(20) NOT NULL,
+  LNN_wind VARCHAR(20) NOT NULL,
+  LNN_humidity VARCHAR(10) NOT NULL,
+  LNN_pressure VARCHAR(12) NOT NULL,
+  LNN_visibility VARCHAR(10) NOT NULL,
+  LNN_feels VARCHAR(8) NOT NULL,
+  LNN_rain VARCHAR(10) NOT NULL,
+  LNN_dress VARCHAR(100) NOT NULL,
+  LNN_wash VARCHAR(100) NOT NULL,
+  LNN_sport VARCHAR(100) NOT NULL,
+  LNN_uv VARCHAR(100) NOT NULL,
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+`
+
+### LNN_city 种子数据 INSERT（27 城）
+
+`sql
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("大连", "辽宁省", "东北", "cloudy", "多云转小雨", 0, 9, 5, 55, "良", "东北风4级", "58%", "1018hPa", "18km", "7°", "1.2mm", "有降雨且气温较低，建议穿防水外套并携带雨具。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("旅顺口区", "辽宁省", "东北", "rain", "多云转小雨", 0, 9, 5, 80, "良", "北风5级", "62%", "1017hPa", "15km", "6°", "2.0mm", "有降雨且气温较低，建议穿防水外套并携带雨具。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("沈阳", "辽宁省", "东北", "snow", "小雪", -5, 2, -1, 78, "良", "北风4级", "55%", "1028hPa", "6km", "-9°", "1.8mm", "有降雪，路面湿滑，建议穿防滑保暖的羽绒服。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("长春", "吉林省", "东北", "snow", "中雪", -9, -1, -5, 91, "良", "西南风2级", "65%", "1026hPa", "5km", "-13°", "2.5mm", "有降雪，路面湿滑，建议穿防滑保暖的羽绒服。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("哈尔滨", "黑龙江省", "东北", "snow", "阴转小雪", -14, -4, -9, 42, "优", "西北风3级", "60%", "1030hPa", "5km", "-14°", "2.2mm", "有降雪，路面湿滑，建议穿防滑保暖的羽绒服。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("北京", "北京市", "华北", "sun", "晴", -2, 6, 2, 66, "良", "西北风2级", "28%", "1025hPa", "25km", "1°", "0mm", "天气寒冷，建议穿厚外套、毛衣。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("天津", "天津市", "华北", "cloud", "阴", 0, 7, 4, 72, "良", "东北风3级", "48%", "1022hPa", "12km", "2°", "0mm", "天气寒冷，建议穿厚外套、毛衣。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("石家庄", "河北省", "华北", "cloud", "阴转小雪", -1, 5, 2, 104, "轻度污染", "南风2级", "52%", "1020hPa", "8km", "0°", "0.6mm", "有降雪，路面湿滑，建议穿防滑保暖的羽绒服。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("太原", "山西省", "华北", "sun", "晴", -4, 4, 0, 85, "良", "西北风3级", "30%", "1024hPa", "20km", "-2°", "0mm", "天气寒冷，建议穿厚外套、毛衣。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("上海", "上海市", "华东", "cloud", "阴", 6, 13, 10, 58, "良", "东风3级", "72%", "1012hPa", "12km", "11°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("南京", "江苏省", "华东", "rain", "小雨", 4, 11, 8, 58, "良", "东南风3级", "70%", "1016hPa", "10km", "8°", "1.5mm", "有降雨且气温较低，建议穿防水外套并携带雨具。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("杭州", "浙江省", "华东", "cloudy", "多云转晴", 7, 14, 11, 52, "良", "东北风2级", "65%", "1015hPa", "20km", "12°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("青岛", "山东省", "华东", "sun", "晴", 1, 8, 5, 38, "优", "北风5级", "40%", "1023hPa", "22km", "2°", "0mm", "天气寒冷，建议穿厚外套、毛衣。", "天气晴好，适合洗车。", "风力较大，适宜室内运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("厦门", "福建省", "华东", "sun", "晴", 14, 22, 18, 35, "优", "东北风4级", "55%", "1014hPa", "26km", "17°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "风力较大，适宜室内运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("广州", "广东省", "华南", "cloudy", "多云", 15, 22, 19, 44, "优", "东南风2级", "78%", "1008hPa", "16km", "22°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("深圳", "广东省", "华南", "cloudy", "多云", 17, 24, 21, 31, "优", "东风3级", "68%", "1010hPa", "24km", "20°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("海口", "海南省", "华南", "sun", "晴", 19, 26, 23, 28, "优", "东北风3级", "65%", "1012hPa", "28km", "23°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("武汉", "湖北省", "华中", "rain", "中雨", 5, 12, 9, 62, "良", "北风3级", "80%", "1014hPa", "6km", "6°", "4.2mm", "有降雨且气温较低，建议穿防水外套并携带雨具。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("长沙", "湖南省", "华中", "rain", "小雨", 6, 13, 10, 69, "良", "西北风2级", "75%", "1013hPa", "8km", "8°", "2.0mm", "有降雨且气温较低，建议穿防水外套并携带雨具。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("郑州", "河南省", "华中", "cloud", "阴", 1, 9, 5, 96, "良", "南风2级", "50%", "1019hPa", "10km", "3°", "0mm", "天气寒冷，建议穿厚外套、毛衣。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("成都", "四川省", "西南", "rain", "小雨", 8, 14, 11, 88, "良", "北风1级", "85%", "1010hPa", "8km", "13°", "3.5mm", "有降雨且气温较低，建议穿防水外套并携带雨具。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("重庆", "重庆市", "西南", "cloud", "阴", 9, 15, 12, 74, "良", "静风", "78%", "1009hPa", "7km", "12°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("昆明", "云南省", "西南", "sun", "晴", 4, 18, 11, 26, "优", "西南风3级", "40%", "1013hPa", "28km", "10°", "0mm", "温度适中，建议穿薄外套。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("西安", "陕西省", "西北", "sun", "晴转多云", 1, 11, 6, 95, "良", "西南风2级", "40%", "1020hPa", "22km", "5°", "0mm", "天气寒冷，建议穿厚外套、毛衣。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("兰州", "甘肃省", "西北", "sun", "晴", -6, 3, -1, 56, "良", "西风3级", "35%", "1021hPa", "24km", "-4°", "0mm", "天气严寒，建议穿羽绒服、保暖内衣。", "天气晴好，适合洗车。", "天气不错，适合户外运动。", "紫外线中等，建议涂防晒霜。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("乌鲁木齐", "新疆维吾尔自治区", "西北", "snow", "小雪", -10, -2, -6, 63, "良", "西北风4级", "60%", "1027hPa", "4km", "-12°", "1.6mm", "有降雪，路面湿滑，建议穿防滑保暖的羽绒服。", "有降水，不适合洗车，雨水会再次弄脏车身。", "有降水，建议室内运动。", "紫外线弱，无需特别防护。");
+INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text, LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv) VALUES ("拉萨", "西藏自治区", "西北", "sun", "晴", -8, 9, 1, 18, "优", "西风4级", "25%", "1017hPa", "30km", "-6°", "0mm", "天气严寒，建议穿羽绒服、保暖内衣。", "天气晴好，适合洗车。", "风力较大，适宜室内运动。", "紫外线中等，建议涂防晒霜。");
+
+`
+
+### LNN_favorite_city 建表 SQL
+
+`sql
+CREATE TABLE IF NOT EXISTS LNN_favorite_city (
+  LNN_fav_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_user_id INT NOT NULL,
+  LNN_city_id INT NOT NULL,
+  LNN_remark VARCHAR(50) DEFAULT NULL,
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_fav_user (LNN_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+`
+
+### LNN_favorite_city 种子数据 INSERT（8 条，城市 id 以 LNN_city 插入顺序为准）
+
+`sql
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (1, 1, "学校所在地");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (1, 6, "出差常去");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (2, 10, "家");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (2, 12, "周末出游");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (3, 15, "分公司驻地");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (3, 16, "客户所在");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (3, 17, "过冬计划");
+INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (1, 5, "家乡");
+```
+
+> 说明：lnn_user / LNN_kb_file / LNN_kb_chunk 三张表由 backend/server.js 启动时自动建表并插入种子数据（lnn_user 8 个账号密码均为 123456 的 bcrypt 哈希，kb 种子文件位于 backend/kb/）；完整数据库导出文件见同目录 24002120324-linannuo.sql（mysqldump，可 source 一键重建含全部测试数据）。

@@ -618,6 +618,9 @@ async function LNN_ensureKbTables() {
 }
 LNN_ensureKbTables();
 
+// LNN 登录态令牌表（token → 用户信息），服务端校验用，重启后失效需重新登录
+const LNN_tokenStore = new Map();
+
 /**
  * 功能：登录接口，bcrypt 校验密码（明文密码不落库），签发 token 用于登录态保持
  * 路由：POST /api/lnn_user_login  body: { username, password }
@@ -644,8 +647,13 @@ LNN_app.post('/api/lnn_user_login', async function (LNN_req, LNN_res) {
             console.log('[LNN_server] 登录失败：密码错误 ' + LNN_username);
             return LNN_res.json({ code: 2, msg: '用户名或密码错误', data: null });
         }
-        // 签发 token（随机 32 字节），前端存 localStorage 实现登录态保持
+        // 签发 token（随机 32 字节），前端存 localStorage 实现登录态保持；服务端记录用于后台接口鉴权
         const LNN_token = LNN_crypto.randomBytes(32).toString('hex');
+        LNN_tokenStore.set(LNN_token, {
+            id: LNN_user.LNN_user_id,
+            username: LNN_user.LNN_username,
+            nickname: LNN_user.LNN_nickname
+        });
         console.log('[LNN_server] 登录成功：' + LNN_username + ' token=' + LNN_token.slice(0, 8) + '...');
         LNN_res.json({
             code: 0,
@@ -697,4 +705,541 @@ LNN_app.post('/api/lnn_user_register', async function (LNN_req, LNN_res) {
         console.error('[LNN_server] 注册异常：' + LNN_e.message);
         LNN_res.json({ code: 3, msg: '服务器异常：' + LNN_e.message, data: null });
     }
+});
+
+/* ==================== 城市主数据模块：建表/种子/列表/详情/搜索（评分项10：列表、详情、搜索接口） ==================== */
+
+// LNN 城市种子数据：27 个城市（含 list.html 26 城 + 详情页旅顺口区），字段与前台列表/详情页一一对应
+// 格式：[名称, 省份, 区域, 图标, 天气, 最低温, 最高温, AQI, AQI等级, 风力, 湿度, 气压, 能见度, 体感, 降水量]
+const LNN_CITY_SEEDS = [
+    ['大连', '辽宁省', '东北', 'cloudy', '多云转小雨', 0, 9, 55, '良', '东北风4级', '58%', '1018hPa', '18km', '7°', '1.2mm'],
+    ['旅顺口区', '辽宁省', '东北', 'rain', '多云转小雨', 0, 9, 80, '良', '北风5级', '62%', '1017hPa', '15km', '6°', '2.0mm'],
+    ['沈阳', '辽宁省', '东北', 'snow', '小雪', -5, 2, 78, '良', '北风4级', '55%', '1028hPa', '6km', '-9°', '1.8mm'],
+    ['长春', '吉林省', '东北', 'snow', '中雪', -9, -1, 91, '良', '西南风2级', '65%', '1026hPa', '5km', '-13°', '2.5mm'],
+    ['哈尔滨', '黑龙江省', '东北', 'snow', '阴转小雪', -14, -4, 42, '优', '西北风3级', '60%', '1030hPa', '5km', '-14°', '2.2mm'],
+    ['北京', '北京市', '华北', 'sun', '晴', -2, 6, 66, '良', '西北风2级', '28%', '1025hPa', '25km', '1°', '0mm'],
+    ['天津', '天津市', '华北', 'cloud', '阴', 0, 7, 72, '良', '东北风3级', '48%', '1022hPa', '12km', '2°', '0mm'],
+    ['石家庄', '河北省', '华北', 'cloud', '阴转小雪', -1, 5, 104, '轻度污染', '南风2级', '52%', '1020hPa', '8km', '0°', '0.6mm'],
+    ['太原', '山西省', '华北', 'sun', '晴', -4, 4, 85, '良', '西北风3级', '30%', '1024hPa', '20km', '-2°', '0mm'],
+    ['上海', '上海市', '华东', 'cloud', '阴', 6, 13, 58, '良', '东风3级', '72%', '1012hPa', '12km', '11°', '0mm'],
+    ['南京', '江苏省', '华东', 'rain', '小雨', 4, 11, 58, '良', '东南风3级', '70%', '1016hPa', '10km', '8°', '1.5mm'],
+    ['杭州', '浙江省', '华东', 'cloudy', '多云转晴', 7, 14, 52, '良', '东北风2级', '65%', '1015hPa', '20km', '12°', '0mm'],
+    ['青岛', '山东省', '华东', 'sun', '晴', 1, 8, 38, '优', '北风5级', '40%', '1023hPa', '22km', '2°', '0mm'],
+    ['厦门', '福建省', '华东', 'sun', '晴', 14, 22, 35, '优', '东北风4级', '55%', '1014hPa', '26km', '17°', '0mm'],
+    ['广州', '广东省', '华南', 'cloudy', '多云', 15, 22, 44, '优', '东南风2级', '78%', '1008hPa', '16km', '22°', '0mm'],
+    ['深圳', '广东省', '华南', 'cloudy', '多云', 17, 24, 31, '优', '东风3级', '68%', '1010hPa', '24km', '20°', '0mm'],
+    ['海口', '海南省', '华南', 'sun', '晴', 19, 26, 28, '优', '东北风3级', '65%', '1012hPa', '28km', '23°', '0mm'],
+    ['武汉', '湖北省', '华中', 'rain', '中雨', 5, 12, 62, '良', '北风3级', '80%', '1014hPa', '6km', '6°', '4.2mm'],
+    ['长沙', '湖南省', '华中', 'rain', '小雨', 6, 13, 69, '良', '西北风2级', '75%', '1013hPa', '8km', '8°', '2.0mm'],
+    ['郑州', '河南省', '华中', 'cloud', '阴', 1, 9, 96, '良', '南风2级', '50%', '1019hPa', '10km', '3°', '0mm'],
+    ['成都', '四川省', '西南', 'rain', '小雨', 8, 14, 88, '良', '北风1级', '85%', '1010hPa', '8km', '13°', '3.5mm'],
+    ['重庆', '重庆市', '西南', 'cloud', '阴', 9, 15, 74, '良', '静风', '78%', '1009hPa', '7km', '12°', '0mm'],
+    ['昆明', '云南省', '西南', 'sun', '晴', 4, 18, 26, '优', '西南风3级', '40%', '1013hPa', '28km', '10°', '0mm'],
+    ['西安', '陕西省', '西北', 'sun', '晴转多云', 1, 11, 95, '良', '西南风2级', '40%', '1020hPa', '22km', '5°', '0mm'],
+    ['兰州', '甘肃省', '西北', 'sun', '晴', -6, 3, 56, '良', '西风3级', '35%', '1021hPa', '24km', '-4°', '0mm'],
+    ['乌鲁木齐', '新疆维吾尔自治区', '西北', 'snow', '小雪', -10, -2, 63, '良', '西北风4级', '60%', '1027hPa', '4km', '-12°', '1.6mm'],
+    ['拉萨', '西藏自治区', '西北', 'sun', '晴', -8, 9, 18, '优', '西风4级', '25%', '1017hPa', '30km', '-6°', '0mm']
+];
+
+/**
+ * 功能：根据天气与气温生成该城市的生活指数文案（穿衣/洗车/运动/紫外线）
+ */
+function LNN_lifeFor(LNN_weather, LNN_low, LNN_wind) {
+    const LNN_rain = LNN_weather.indexOf('雨') > -1;
+    const LNN_snow = LNN_weather.indexOf('雪') > -1;
+    const LNN_gloomy = LNN_rain || LNN_snow || LNN_weather.indexOf('阴') > -1;
+    return {
+        LNN_dress: LNN_rain ? '有降雨且气温较低，建议穿防水外套并携带雨具。'
+            : LNN_snow ? '有降雪，路面湿滑，建议穿防滑保暖的羽绒服。'
+            : LNN_low <= -5 ? '天气严寒，建议穿羽绒服、保暖内衣。'
+            : LNN_low <= 2 ? '天气寒冷，建议穿厚外套、毛衣。'
+            : '温度适中，建议穿薄外套。',
+        LNN_wash: (LNN_rain || LNN_snow) ? '有降水，不适合洗车，雨水会再次弄脏车身。' : '天气晴好，适合洗车。',
+        LNN_sport: (LNN_rain || LNN_snow) ? '有降水，建议室内运动。'
+            : (LNN_wind.indexOf('4级') > -1 || LNN_wind.indexOf('5级') > -1) ? '风力较大，适宜室内运动。'
+            : '天气不错，适合户外运动。',
+        LNN_uv: LNN_gloomy ? '紫外线弱，无需特别防护。' : '紫外线中等，建议涂防晒霜。'
+    };
+}
+
+/**
+ * 功能：启动时确保 LNN_city 表存在，空表时插入 27 条城市种子数据（主数据，评分项10）
+ */
+async function LNN_ensureCityTable() {
+    try {
+        await LNN_pool.query(
+            'CREATE TABLE IF NOT EXISTS LNN_city (' +
+            'LNN_id INT AUTO_INCREMENT PRIMARY KEY,' +
+            'LNN_name VARCHAR(30) NOT NULL UNIQUE,' +
+            'LNN_province VARCHAR(30) NOT NULL,' +
+            'LNN_region VARCHAR(10) NOT NULL,' +
+            'LNN_icon VARCHAR(20) NOT NULL,' +
+            'LNN_weather VARCHAR(30) NOT NULL,' +
+            'LNN_low INT NOT NULL,' +
+            'LNN_high INT NOT NULL,' +
+            'LNN_temp INT NOT NULL,' +
+            'LNN_aqi INT NOT NULL,' +
+            'LNN_aqi_text VARCHAR(20) NOT NULL,' +
+            'LNN_wind VARCHAR(20) NOT NULL,' +
+            'LNN_humidity VARCHAR(10) NOT NULL,' +
+            'LNN_pressure VARCHAR(12) NOT NULL,' +
+            'LNN_visibility VARCHAR(10) NOT NULL,' +
+            'LNN_feels VARCHAR(8) NOT NULL,' +
+            'LNN_rain VARCHAR(10) NOT NULL,' +
+            'LNN_dress VARCHAR(100) NOT NULL,' +
+            'LNN_wash VARCHAR(100) NOT NULL,' +
+            'LNN_sport VARCHAR(100) NOT NULL,' +
+            'LNN_uv VARCHAR(100) NOT NULL,' +
+            'LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP' +
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        );
+        const [LNN_rows] = await LNN_pool.query('SELECT COUNT(*) AS cnt FROM LNN_city');
+        if (LNN_rows[0].cnt === 0) {
+            for (const LNN_s of LNN_CITY_SEEDS) {
+                const LNN_life = LNN_lifeFor(LNN_s[4], LNN_s[5], LNN_s[9]);
+                await LNN_pool.query(
+                    'INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text,' +
+                    ' LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv)' +
+                    ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    [LNN_s[0], LNN_s[1], LNN_s[2], LNN_s[3], LNN_s[4], LNN_s[5], LNN_s[6], Math.round((LNN_s[5] + LNN_s[6]) / 2), LNN_s[7], LNN_s[8],
+                     LNN_s[9], LNN_s[10], LNN_s[11], LNN_s[12], LNN_s[13], LNN_s[14],
+                     LNN_life.LNN_dress, LNN_life.LNN_wash, LNN_life.LNN_sport, LNN_life.LNN_uv]
+                );
+            }
+            console.log('[LNN_server] LNN_city 表已建立并插入 ' + LNN_CITY_SEEDS.length + ' 条城市数据');
+        } else {
+            console.log('[LNN_server] LNN_city 表已存在（' + LNN_rows[0].cnt + ' 条）');
+        }
+    } catch (LNN_e) {
+        console.error('[LNN_server] LNN_city 表初始化失败：' + LNN_e.message);
+    }
+}
+// 收藏表依赖城市表先建好（种子按城市名查 id），串行执行避免竞态
+LNN_ensureCityTable().then(LNN_ensureFavoriteTable);
+
+/**
+ * 功能：把数据库城市行转换为前台所需的完整对象（列表字段 + 详情字段 + 生活指数）
+ */
+function LNN_cityRowToData(LNN_r) {
+    return {
+        id: LNN_r.LNN_id, city: LNN_r.LNN_name, province: LNN_r.LNN_province, region: LNN_r.LNN_region,
+        icon: LNN_r.LNN_icon, weather: LNN_r.LNN_weather, low: LNN_r.LNN_low, high: LNN_r.LNN_high,
+        temp: LNN_r.LNN_temp, range: LNN_r.LNN_low + '~' + LNN_r.LNN_high + '°',
+        aqi: LNN_r.LNN_aqi, aqiText: LNN_r.LNN_aqi_text, wind: LNN_r.LNN_wind,
+        hum: LNN_r.LNN_humidity, pres: LNN_r.LNN_pressure, vis: LNN_r.LNN_visibility,
+        feels: LNN_r.LNN_feels, rain: LNN_r.LNN_rain,
+        life: { 穿衣: LNN_r.LNN_dress, 洗车: LNN_r.LNN_wash, 运动: LNN_r.LNN_sport, 紫外线: LNN_r.LNN_uv }
+    };
+}
+
+/**
+ * 功能：城市列表接口（主数据列表，分页 + 可选区域过滤）
+ * 路由：GET /api/lnn_city_list?page=1&size=100&region=东北
+ */
+LNN_app.get('/api/lnn_city_list', async function (LNN_req, LNN_res) {
+    try {
+        const LNN_page = Math.max(1, parseInt(LNN_req.query.page, 10) || 1);
+        const LNN_size = Math.min(200, Math.max(1, parseInt(LNN_req.query.size, 10) || 100));
+        const LNN_region = String(LNN_req.query.region || '').trim();
+        const LNN_where = LNN_region ? 'WHERE LNN_region = ?' : '';
+        const LNN_args = LNN_region ? [LNN_region] : [];
+        const [LNN_cnt] = await LNN_pool.query('SELECT COUNT(*) AS total FROM LNN_city ' + LNN_where, LNN_args);
+        const [LNN_rows] = await LNN_pool.query(
+            'SELECT * FROM LNN_city ' + LNN_where + ' ORDER BY LNN_id ASC LIMIT ? OFFSET ?',
+            LNN_args.concat([LNN_size, (LNN_page - 1) * LNN_size])
+        );
+        const LNN_list = LNN_rows.map(LNN_cityRowToData);
+        console.log('[LNN_city] 列表接口：region=' + (LNN_region || '全部') + ' page=' + LNN_page + ' 返回 ' + LNN_list.length + '/' + LNN_cnt[0].total + ' 条');
+        LNN_res.json({ code: 0, msg: 'ok', data: { list: LNN_list, total: LNN_cnt[0].total, page: LNN_page, size: LNN_size } });
+    } catch (LNN_e) {
+        console.error('[LNN_city] 列表接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '列表查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：城市搜索接口（按城市名/省份关键词模糊搜索，支持分页）
+ * 路由：GET /api/lnn_city_search?kw=大连&page=1&size=20
+ */
+LNN_app.get('/api/lnn_city_search', async function (LNN_req, LNN_res) {
+    const LNN_kw = String(LNN_req.query.kw || '').trim();
+    if (!LNN_kw) { return LNN_res.json({ code: 1, msg: '搜索关键词 kw 不能为空', data: null }); }
+    try {
+        const LNN_page = Math.max(1, parseInt(LNN_req.query.page, 10) || 1);
+        const LNN_size = Math.min(200, Math.max(1, parseInt(LNN_req.query.size, 10) || 20));
+        const LNN_like = '%' + LNN_kw + '%';
+        const [LNN_cnt] = await LNN_pool.query(
+            'SELECT COUNT(*) AS total FROM LNN_city WHERE LNN_name LIKE ? OR LNN_province LIKE ?', [LNN_like, LNN_like]
+        );
+        const [LNN_rows] = await LNN_pool.query(
+            'SELECT * FROM LNN_city WHERE LNN_name LIKE ? OR LNN_province LIKE ? ORDER BY LNN_id ASC LIMIT ? OFFSET ?',
+            [LNN_like, LNN_like, LNN_size, (LNN_page - 1) * LNN_size]
+        );
+        const LNN_list = LNN_rows.map(LNN_cityRowToData);
+        console.log('[LNN_city] 搜索接口：kw=' + LNN_kw + ' 命中 ' + LNN_cnt[0].total + ' 条');
+        LNN_res.json({ code: 0, msg: 'ok', data: { list: LNN_list, total: LNN_cnt[0].total, kw: LNN_kw, page: LNN_page, size: LNN_size } });
+    } catch (LNN_e) {
+        console.error('[LNN_city] 搜索接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '搜索失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：城市详情接口（详情内容多于列表：气象要素 + 生活指数），支持 ?id= 或 ?city=城市名
+ * 路由：GET /api/lnn_city_detail?id=1 或 GET /api/lnn_city_detail?city=大连
+ */
+LNN_app.get('/api/lnn_city_detail', async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.query.id, 10);
+    const LNN_name = String(LNN_req.query.city || '').trim();
+    if (!LNN_id && !LNN_name) { return LNN_res.json({ code: 1, msg: '请传入 id 或 city 参数', data: null }); }
+    try {
+        const [LNN_rows] = LNN_id
+            ? await LNN_pool.query('SELECT * FROM LNN_city WHERE LNN_id = ? LIMIT 1', [LNN_id])
+            : await LNN_pool.query('SELECT * FROM LNN_city WHERE LNN_name = ? LIMIT 1', [decodeURIComponent(LNN_name)]);
+        if (!LNN_rows.length) { return LNN_res.json({ code: 2, msg: '城市不存在：' + (LNN_name || ('id=' + LNN_id)), data: null }); }
+        const LNN_d = LNN_cityRowToData(LNN_rows[0]);
+        console.log('[LNN_city] 详情接口：' + LNN_d.city + '（' + LNN_d.weather + ' ' + LNN_d.range + '）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_d });
+    } catch (LNN_e) {
+        console.error('[LNN_city] 详情接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '详情查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/* ==================== 后台管理模块：鉴权拦截(401) + 仪表盘统计 + 3 实体 CRUD（评分项12/13） ==================== */
+
+/**
+ * 功能：后台管理鉴权中间件：校验 Authorization: Bearer <token>，未登录返回 401 统一拦截
+ */
+function LNN_requireAuth(LNN_req, LNN_res, LNN_next) {
+    const LNN_h = String(LNN_req.headers['authorization'] || '');
+    const LNN_m = LNN_h.match(/^Bearer\s+(.+)$/i);
+    const LNN_token = LNN_m ? LNN_m[1] : '';
+    const LNN_user = LNN_tokenStore.get(LNN_token);
+    if (!LNN_user) {
+        console.log('[LNN_auth] 拦截未登录请求：' + LNN_req.method + ' ' + LNN_req.originalUrl);
+        return LNN_res.status(401).json({ code: 401, msg: '未登录或登录已失效，请先登录', data: null });
+    }
+    LNN_req.LNN_user = LNN_user;
+    LNN_next();
+}
+
+/**
+ * 功能：启动时确保 LNN_favorite_city 表存在，空表时插入 8 条收藏种子数据（后台第 3 个实体）
+ */
+async function LNN_ensureFavoriteTable() {
+    try {
+        await LNN_pool.query(
+            'CREATE TABLE IF NOT EXISTS LNN_favorite_city (' +
+            'LNN_fav_id INT AUTO_INCREMENT PRIMARY KEY,' +
+            'LNN_user_id INT NOT NULL,' +
+            'LNN_city_id INT NOT NULL,' +
+            'LNN_remark VARCHAR(50) DEFAULT NULL,' +
+            'LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,' +
+            'INDEX idx_fav_user (LNN_user_id)' +
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        );
+        const [LNN_rows] = await LNN_pool.query('SELECT COUNT(*) AS cnt FROM LNN_favorite_city');
+        if (LNN_rows[0].cnt === 0) {
+            // 按城市名查 id 后插入收藏关系（前 3 个用户各收藏 2~3 城）
+            const LNN_favSeeds = [
+                [1, '大连', '学校所在地'], [1, '北京', '出差常去'],
+                [2, '上海', '家'], [2, '杭州', '周末出游'],
+                [3, '广州', '分公司驻地'], [3, '深圳', '客户所在'],
+                [3, '海口', '过冬计划'], [1, '哈尔滨', '家乡']
+            ];
+            for (const LNN_f of LNN_favSeeds) {
+                const [LNN_c] = await LNN_pool.query('SELECT LNN_id FROM LNN_city WHERE LNN_name = ? LIMIT 1', [LNN_f[1]]);
+                if (LNN_c.length) {
+                    await LNN_pool.query(
+                        'INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (?,?,?)',
+                        [LNN_f[0], LNN_c[0].LNN_id, LNN_f[2]]
+                    );
+                }
+            }
+            console.log('[LNN_server] LNN_favorite_city 表已建立并插入 8 条收藏数据');
+        } else {
+            console.log('[LNN_server] LNN_favorite_city 表已存在（' + LNN_rows[0].cnt + ' 条）');
+        }
+    } catch (LNN_e) {
+        console.error('[LNN_server] LNN_favorite_city 表初始化失败：' + LNN_e.message);
+    }
+}
+
+/**
+ * 功能：后台仪表盘统计接口（图表数据全部来自真实数据库，评分项13）
+ * 路由：GET /api/lnn_admin_stat（需登录）
+ */
+LNN_app.get('/api/lnn_admin_stat', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    try {
+        const [[LNN_c1]] = await LNN_pool.query('SELECT COUNT(*) AS n FROM LNN_city');
+        const [[LNN_c2]] = await LNN_pool.query('SELECT COUNT(*) AS n FROM lnn_user');
+        const [[LNN_c3]] = await LNN_pool.query('SELECT COUNT(*) AS n FROM LNN_favorite_city');
+        const [LNN_aqiTop] = await LNN_pool.query('SELECT LNN_name AS name, LNN_aqi AS aqi FROM LNN_city ORDER BY LNN_aqi DESC LIMIT 10');
+        const [LNN_weatherDist] = await LNN_pool.query(
+            "SELECT LNN_icon AS name, COUNT(*) AS value FROM LNN_city GROUP BY LNN_icon ORDER BY value DESC"
+        );
+        const [LNN_regionDist] = await LNN_pool.query(
+            'SELECT LNN_region AS name, COUNT(*) AS value FROM LNN_city GROUP BY LNN_region ORDER BY value DESC'
+        );
+        const [LNN_recentUsers] = await LNN_pool.query(
+            'SELECT LNN_user_id AS id, LNN_username, LNN_nickname, LNN_created_at FROM lnn_user ORDER BY LNN_user_id DESC LIMIT 6'
+        );
+        console.log('[LNN_admin] 统计接口：城市 ' + LNN_c1.n + ' / 用户 ' + LNN_c2.n + ' / 收藏 ' + LNN_c3.n);
+        LNN_res.json({
+            code: 0, msg: 'ok',
+            data: {
+                counts: { city: LNN_c1.n, user: LNN_c2.n, favorite: LNN_c3.n },
+                aqiTop: LNN_aqiTop,
+                weatherDist: LNN_weatherDist,
+                regionDist: LNN_regionDist,
+                recentUsers: LNN_recentUsers
+            }
+        });
+    } catch (LNN_e) {
+        console.error('[LNN_admin] 统计接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '统计查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+// LNN 分页参数解析（后台列表接口通用）
+function LNN_pageArgs(LNN_q) {
+    return {
+        page: Math.max(1, parseInt(LNN_q.page, 10) || 1),
+        size: Math.min(50, Math.max(1, parseInt(LNN_q.size, 10) || 8))
+    };
+}
+
+/* ---------- 城市 CRUD（后台实体1，对应前台列表页/详情页） ---------- */
+
+/**
+ * 功能：后台城市列表（搜索 kw 按城市名/省份模糊匹配 + 分页）
+ * 路由：GET /api/lnn_admin_city?page=1&size=8&kw=xx（需登录）
+ */
+LNN_app.get('/api/lnn_admin_city', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_p = LNN_pageArgs(LNN_req.query);
+    const LNN_kw = String(LNN_req.query.kw || '').trim();
+    const LNN_where = LNN_kw ? 'WHERE LNN_name LIKE ? OR LNN_province LIKE ?' : '';
+    const LNN_args = LNN_kw ? ['%' + LNN_kw + '%', '%' + LNN_kw + '%'] : [];
+    const [LNN_cnt] = await LNN_pool.query('SELECT COUNT(*) AS total FROM LNN_city ' + LNN_where, LNN_args);
+    const [LNN_rows] = await LNN_pool.query(
+        'SELECT * FROM LNN_city ' + LNN_where + ' ORDER BY LNN_id ASC LIMIT ? OFFSET ?',
+        LNN_args.concat([LNN_p.size, (LNN_p.page - 1) * LNN_p.size])
+    );
+    LNN_res.json({ code: 0, msg: 'ok', data: { list: LNN_rows, total: LNN_cnt[0].total, page: LNN_p.page, size: LNN_p.size } });
+});
+
+/**
+ * 功能：后台新增城市
+ * 路由：POST /api/lnn_admin_city（需登录）
+ */
+LNN_app.post('/api/lnn_admin_city', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_b = LNN_req.body || {};
+    if (!LNN_b.LNN_name || !String(LNN_b.LNN_name).trim()) { return LNN_res.json({ code: 1, msg: '城市名不能为空', data: null }); }
+    const LNN_life = LNN_lifeFor(String(LNN_b.LNN_weather || '多云'), Number(LNN_b.LNN_low) || 0, String(LNN_b.LNN_wind || '微风'));
+    try {
+        const [LNN_r] = await LNN_pool.query(
+            'INSERT INTO LNN_city (LNN_name, LNN_province, LNN_region, LNN_icon, LNN_weather, LNN_low, LNN_high, LNN_temp, LNN_aqi, LNN_aqi_text,' +
+            ' LNN_wind, LNN_humidity, LNN_pressure, LNN_visibility, LNN_feels, LNN_rain, LNN_dress, LNN_wash, LNN_sport, LNN_uv)' +
+            ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            [String(LNN_b.LNN_name).trim(), String(LNN_b.LNN_province || '未知'), String(LNN_b.LNN_region || '华东'), String(LNN_b.LNN_icon || 'cloudy'),
+             String(LNN_b.LNN_weather || '多云'), Number(LNN_b.LNN_low) || 0, Number(LNN_b.LNN_high) || 0, Math.round(((Number(LNN_b.LNN_low) || 0) + (Number(LNN_b.LNN_high) || 0)) / 2),
+             Number(LNN_b.LNN_aqi) || 50, String(LNN_b.LNN_aqi_text || '良'), String(LNN_b.LNN_wind || '微风'), String(LNN_b.LNN_humidity || '50%'),
+             String(LNN_b.LNN_pressure || '1015hPa'), String(LNN_b.LNN_visibility || '20km'), String(LNN_b.LNN_feels || '0°'), String(LNN_b.LNN_rain || '0mm'),
+             LNN_life.LNN_dress, LNN_life.LNN_wash, LNN_life.LNN_sport, LNN_life.LNN_uv]
+        );
+        console.log('[LNN_admin] 新增城市：' + LNN_b.LNN_name + ' id=' + LNN_r.insertId);
+        LNN_res.json({ code: 0, msg: '新增成功', data: { id: LNN_r.insertId } });
+    } catch (LNN_e) {
+        if (LNN_e.code === 'ER_DUP_ENTRY') { return LNN_res.json({ code: 2, msg: '城市名已存在', data: null }); }
+        LNN_res.json({ code: 3, msg: '新增失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：后台修改城市
+ * 路由：PUT /api/lnn_admin_city/:id（需登录）
+ */
+LNN_app.put('/api/lnn_admin_city/:id', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.params.id, 10);
+    const LNN_b = LNN_req.body || {};
+    try {
+        const [LNN_r] = await LNN_pool.query(
+            'UPDATE LNN_city SET LNN_name=?, LNN_province=?, LNN_region=?, LNN_icon=?, LNN_weather=?, LNN_low=?, LNN_high=?, LNN_aqi=?, LNN_aqi_text=?, LNN_wind=?, LNN_humidity=? WHERE LNN_id=?',
+            [String(LNN_b.LNN_name || '').trim(), String(LNN_b.LNN_province || '未知'), String(LNN_b.LNN_region || '华东'), String(LNN_b.LNN_icon || 'cloudy'),
+             String(LNN_b.LNN_weather || '多云'), Number(LNN_b.LNN_low) || 0, Number(LNN_b.LNN_high) || 0, Number(LNN_b.LNN_aqi) || 50,
+             String(LNN_b.LNN_aqi_text || '良'), String(LNN_b.LNN_wind || '微风'), String(LNN_b.LNN_humidity || '50%'), LNN_id]
+        );
+        if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '城市不存在', data: null }); }
+        console.log('[LNN_admin] 修改城市 id=' + LNN_id + ' → ' + LNN_b.LNN_name);
+        LNN_res.json({ code: 0, msg: '修改成功', data: null });
+    } catch (LNN_e) {
+        LNN_res.json({ code: 3, msg: '修改失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：后台删除城市（级联删除该城市的收藏）
+ * 路由：DELETE /api/lnn_admin_city/:id（需登录）
+ */
+LNN_app.delete('/api/lnn_admin_city/:id', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.params.id, 10);
+    const [LNN_r] = await LNN_pool.query('DELETE FROM LNN_city WHERE LNN_id=?', [LNN_id]);
+    if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '城市不存在', data: null }); }
+    await LNN_pool.query('DELETE FROM LNN_favorite_city WHERE LNN_city_id=?', [LNN_id]);
+    console.log('[LNN_admin] 删除城市 id=' + LNN_id);
+    LNN_res.json({ code: 0, msg: '删除成功', data: null });
+});
+
+/* ---------- 用户 CRUD（后台实体2，对应前台登录/注册/个人中心） ---------- */
+
+/**
+ * 功能：后台用户列表（搜索 kw 按用户名/昵称模糊匹配 + 分页）
+ * 路由：GET /api/lnn_admin_user?page=1&size=8&kw=xx（需登录）
+ */
+LNN_app.get('/api/lnn_admin_user', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_p = LNN_pageArgs(LNN_req.query);
+    const LNN_kw = String(LNN_req.query.kw || '').trim();
+    const LNN_where = LNN_kw ? 'WHERE LNN_username LIKE ? OR LNN_nickname LIKE ?' : '';
+    const LNN_args = LNN_kw ? ['%' + LNN_kw + '%', '%' + LNN_kw + '%'] : [];
+    const [LNN_cnt] = await LNN_pool.query('SELECT COUNT(*) AS total FROM lnn_user ' + LNN_where, LNN_args);
+    const [LNN_rows] = await LNN_pool.query(
+        'SELECT LNN_user_id, LNN_username, LNN_nickname, LNN_phone, LNN_email, LNN_created_at FROM lnn_user ' + LNN_where +
+        ' ORDER BY LNN_user_id ASC LIMIT ? OFFSET ?',
+        LNN_args.concat([LNN_p.size, (LNN_p.page - 1) * LNN_p.size])
+    );
+    LNN_res.json({ code: 0, msg: 'ok', data: { list: LNN_rows, total: LNN_cnt[0].total, page: LNN_p.page, size: LNN_p.size } });
+});
+
+/**
+ * 功能：后台新增用户（密码 bcrypt 加密存储）
+ * 路由：POST /api/lnn_admin_user（需登录）
+ */
+LNN_app.post('/api/lnn_admin_user', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_b = LNN_req.body || {};
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(String(LNN_b.LNN_username || ''))) { return LNN_res.json({ code: 1, msg: '用户名须为 3~20 位字母/数字/下划线', data: null }); }
+    if (!/^(?=.*[a-zA-Z])(?=.*\d).{6,20}$/.test(String(LNN_b.LNN_password || ''))) { return LNN_res.json({ code: 1, msg: '密码须为 6~20 位且含字母和数字', data: null }); }
+    try {
+        const LNN_hash = await LNN_bcrypt.hash(String(LNN_b.LNN_password), 10);
+        const [LNN_r] = await LNN_pool.query(
+            'INSERT INTO lnn_user (LNN_username, LNN_password, LNN_nickname, LNN_phone, LNN_email) VALUES (?,?,?,?,?)',
+            [String(LNN_b.LNN_username), LNN_hash, String(LNN_b.LNN_nickname || LNN_b.LNN_username), String(LNN_b.LNN_phone || null), String(LNN_b.LNN_email || null)]
+        );
+        console.log('[LNN_admin] 新增用户：' + LNN_b.LNN_username + ' id=' + LNN_r.insertId);
+        LNN_res.json({ code: 0, msg: '新增成功', data: { id: LNN_r.insertId } });
+    } catch (LNN_e) {
+        if (LNN_e.code === 'ER_DUP_ENTRY') { return LNN_res.json({ code: 2, msg: '用户名已存在', data: null }); }
+        LNN_res.json({ code: 3, msg: '新增失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：后台修改用户（填了新密码则重新 bcrypt 加密）
+ * 路由：PUT /api/lnn_admin_user/:id（需登录）
+ */
+LNN_app.put('/api/lnn_admin_user/:id', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.params.id, 10);
+    const LNN_b = LNN_req.body || {};
+    try {
+        if (LNN_b.LNN_password) {
+            if (!/^(?=.*[a-zA-Z])(?=.*\d).{6,20}$/.test(String(LNN_b.LNN_password))) { return LNN_res.json({ code: 1, msg: '密码须为 6~20 位且含字母和数字', data: null }); }
+            const LNN_hash = await LNN_bcrypt.hash(String(LNN_b.LNN_password), 10);
+            const [LNN_r] = await LNN_pool.query(
+                'UPDATE lnn_user SET LNN_username=?, LNN_nickname=?, LNN_phone=?, LNN_email=?, LNN_password=? WHERE LNN_user_id=?',
+                [String(LNN_b.LNN_username || ''), String(LNN_b.LNN_nickname || ''), String(LNN_b.LNN_phone || null), String(LNN_b.LNN_email || null), LNN_hash, LNN_id]
+            );
+            if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '用户不存在', data: null }); }
+        } else {
+            const [LNN_r] = await LNN_pool.query(
+                'UPDATE lnn_user SET LNN_username=?, LNN_nickname=?, LNN_phone=?, LNN_email=? WHERE LNN_user_id=?',
+                [String(LNN_b.LNN_username || ''), String(LNN_b.LNN_nickname || ''), String(LNN_b.LNN_phone || null), String(LNN_b.LNN_email || null), LNN_id]
+            );
+            if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '用户不存在', data: null }); }
+        }
+        console.log('[LNN_admin] 修改用户 id=' + LNN_id);
+        LNN_res.json({ code: 0, msg: '修改成功', data: null });
+    } catch (LNN_e) {
+        LNN_res.json({ code: 3, msg: '修改失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：后台删除用户（级联删除其收藏）
+ * 路由：DELETE /api/lnn_admin_user/:id（需登录）
+ */
+LNN_app.delete('/api/lnn_admin_user/:id', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.params.id, 10);
+    const [LNN_r] = await LNN_pool.query('DELETE FROM lnn_user WHERE LNN_user_id=?', [LNN_id]);
+    if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '用户不存在', data: null }); }
+    await LNN_pool.query('DELETE FROM LNN_favorite_city WHERE LNN_user_id=?', [LNN_id]);
+    console.log('[LNN_admin] 删除用户 id=' + LNN_id);
+    LNN_res.json({ code: 0, msg: '删除成功', data: null });
+});
+
+/* ---------- 收藏 CRUD（后台实体3，对应前台个人中心/详情页收藏） ---------- */
+
+/**
+ * 功能：后台收藏列表（联查用户名与城市名，搜索 kw 按用户名/城市名/备注模糊匹配 + 分页）
+ * 路由：GET /api/lnn_admin_favorite?page=1&size=8&kw=xx（需登录）
+ */
+LNN_app.get('/api/lnn_admin_favorite', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_p = LNN_pageArgs(LNN_req.query);
+    const LNN_kw = String(LNN_req.query.kw || '').trim();
+    const LNN_baseWhere = 'FROM LNN_favorite_city f LEFT JOIN lnn_user u ON f.LNN_user_id = u.LNN_user_id LEFT JOIN LNN_city c ON f.LNN_city_id = c.LNN_id';
+    const LNN_where = LNN_kw ? ' WHERE u.LNN_username LIKE ? OR c.LNN_name LIKE ? OR f.LNN_remark LIKE ?' : '';
+    const LNN_args = LNN_kw ? ['%' + LNN_kw + '%', '%' + LNN_kw + '%', '%' + LNN_kw + '%'] : [];
+    const [LNN_cnt] = await LNN_pool.query('SELECT COUNT(*) AS total ' + LNN_baseWhere + LNN_where, LNN_args);
+    const [LNN_rows] = await LNN_pool.query(
+        'SELECT f.LNN_fav_id, f.LNN_user_id, f.LNN_city_id, f.LNN_remark, f.LNN_created_at, u.LNN_username, c.LNN_name AS LNN_city_name ' +
+        LNN_baseWhere + LNN_where + ' ORDER BY f.LNN_fav_id ASC LIMIT ? OFFSET ?',
+        LNN_args.concat([LNN_p.size, (LNN_p.page - 1) * LNN_p.size])
+    );
+    LNN_res.json({ code: 0, msg: 'ok', data: { list: LNN_rows, total: LNN_cnt[0].total, page: LNN_p.page, size: LNN_p.size } });
+});
+
+/**
+ * 功能：后台新增收藏
+ * 路由：POST /api/lnn_admin_favorite（需登录）
+ */
+LNN_app.post('/api/lnn_admin_favorite', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_b = LNN_req.body || {};
+    if (!Number(LNN_b.LNN_user_id) || !Number(LNN_b.LNN_city_id)) { return LNN_res.json({ code: 1, msg: '用户 id 与城市 id 不能为空', data: null }); }
+    try {
+        const [LNN_r] = await LNN_pool.query(
+            'INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (?,?,?)',
+            [Number(LNN_b.LNN_user_id), Number(LNN_b.LNN_city_id), String(LNN_b.LNN_remark || '')]
+        );
+        console.log('[LNN_admin] 新增收藏：用户 ' + LNN_b.LNN_user_id + ' → 城市 ' + LNN_b.LNN_city_id);
+        LNN_res.json({ code: 0, msg: '新增成功', data: { id: LNN_r.insertId } });
+    } catch (LNN_e) {
+        LNN_res.json({ code: 3, msg: '新增失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：后台修改收藏（可改用户/城市/备注）
+ * 路由：PUT /api/lnn_admin_favorite/:id（需登录）
+ */
+LNN_app.put('/api/lnn_admin_favorite/:id', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.params.id, 10);
+    const LNN_b = LNN_req.body || {};
+    const [LNN_r] = await LNN_pool.query(
+        'UPDATE LNN_favorite_city SET LNN_user_id=?, LNN_city_id=?, LNN_remark=? WHERE LNN_fav_id=?',
+        [Number(LNN_b.LNN_user_id) || 0, Number(LNN_b.LNN_city_id) || 0, String(LNN_b.LNN_remark || ''), LNN_id]
+    );
+    if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '收藏不存在', data: null }); }
+    console.log('[LNN_admin] 修改收藏 id=' + LNN_id);
+    LNN_res.json({ code: 0, msg: '修改成功', data: null });
+});
+
+/**
+ * 功能：后台删除收藏
+ * 路由：DELETE /api/lnn_admin_favorite/:id（需登录）
+ */
+LNN_app.delete('/api/lnn_admin_favorite/:id', LNN_requireAuth, async function (LNN_req, LNN_res) {
+    const LNN_id = parseInt(LNN_req.params.id, 10);
+    const [LNN_r] = await LNN_pool.query('DELETE FROM LNN_favorite_city WHERE LNN_fav_id=?', [LNN_id]);
+    if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '收藏不存在', data: null }); }
+    console.log('[LNN_admin] 删除收藏 id=' + LNN_id);
+    LNN_res.json({ code: 0, msg: '删除成功', data: null });
 });

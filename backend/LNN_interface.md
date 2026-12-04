@@ -228,3 +228,76 @@
   express.json 限制已放宽至 12mb 以支持音频 base64；
   服务端控制台打印发送与返回数据（音频截断显示）；实测转写逐字正确
 - 修改时间：2026-12-04
+
+
+---
+
+## 2026-12-04 列表/详情/搜索接口 + 后台管理接口（GLM-5.3-Flash）
+
+### 11. GET /api/lnn_city_list（城市列表，MySQL 数据驱动）
+- 请求参数：`?page=1&size=100&region=东北`（page/size 分页可选，region 区域过滤可选）
+- 成功响应：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "total": 27, "page": 1, "size": 3, "list": [ {
+  "id": 1, "city": "大连", "province": "辽宁省", "region": "东北", "icon": "cloudy",
+  "weather": "多云转小雨", "low": 0, "high": 9, "temp": 5, "range": "0~9°",
+  "aqi": 55, "aqiText": "良", "wind": "东北风4级", "hum": "58%", "pres": "1018hPa",
+  "vis": "18km", "feels": "7°", "rain": "1.2mm",
+  "life": { "穿衣": "…", "洗车": "…", "运动": "…", "紫外线": "…" } } ] } }
+```
+
+- 说明：主数据列表接口（评分项10），对应页面 list.html；27 城真实数据存 MySQL LNN_city 表
+- 修改时间：2026-12-04
+
+### 12. GET /api/lnn_city_search（城市搜索）
+- 请求参数：`?kw=哈尔滨&page=1&size=20`（kw 按城市名/省份模糊匹配，必填）
+- 成功响应：同上结构，`data.kw` 回显关键词
+- 失败响应：`{ "code": 1, "msg": "搜索关键词 kw 不能为空", "data": null }`
+- 说明：主数据搜索接口（评分项10），list.html 搜索框调用
+- 修改时间：2026-12-04
+
+### 13. GET /api/lnn_city_detail（城市详情）
+- 请求参数：`?city=哈尔滨` 或 `?id=5`（二选一）
+- 成功响应：单条完整数据（含详情专有字段 hum/pres/vis/feels/rain 与 life 生活指数，内容多于列表）
+- 失败响应：`{ "code": 2, "msg": "城市不存在：xxx", "data": null }`
+- 说明：主数据详情接口（评分项10），detail.html URL 传参调用；详情内容多于列表项
+- 修改时间：2026-12-04
+
+### 14. 后台管理接口鉴权（评分项12：未登录拦截）
+- 所有 `/api/lnn_admin_*` 接口要求请求头 `Authorization: Bearer <token>`（token 由登录接口签发，服务端 Map 校验）
+- 未登录响应：HTTP 401 + `{ "code": 401, "msg": "未登录或登录已失效，请先登录", "data": null }`
+- 前端统一拦截：admin.html 加载时校验 localStorage LNN_login，无 token 跳转 login.html；接口 401 时清除登录态并跳转
+- 修改时间：2026-12-04
+
+### 15. GET /api/lnn_admin_stat（后台仪表盘统计，需登录）
+- 成功响应：
+
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "counts": { "city": 27, "user": 9, "favorite": 8 },
+  "aqiTop": [ { "name": "石家庄", "aqi": 104 }, "…共10条" ],
+  "weatherDist": [ { "name": "sun", "value": 9 }, "…" ],
+  "regionDist": [ { "name": "东北", "value": 5 }, "…" ],
+  "recentUsers": [ { "id": 9, "LNN_username": "testlnn01", "LNN_nickname": "testlnn01", "LNN_created_at": "…" } ] } }
+```
+
+- 说明：图表数据全部来自真实数据库（评分项13），admin.html 用 ECharts（本地 echarts.min.js）渲染 AQI 柱状图 + 天气/区域分布饼图
+- 修改时间：2026-12-04
+
+### 16-23. 城市/用户/收藏 3 实体 CRUD（评分项12，均需登录）
+
+| # | 接口路径 | 方法 | 请求参数示例 | 成功响应示例 |
+|---|----------|------|--------------|--------------|
+| 16 | `/api/lnn_admin_city?page=1&size=8&kw=xx` | GET | kw 按城市名/省份模糊搜索 | `{"code":0,"data":{"list":[…],"total":27,"page":1,"size":8}}` |
+| 17 | `/api/lnn_admin_city` | POST | `{"LNN_name":"测试城","LNN_province":"测试省","LNN_region":"华东","LNN_icon":"cloudy","LNN_weather":"多云","LNN_low":2,"LNN_high":10,"LNN_aqi":60,"LNN_aqi_text":"良","LNN_wind":"北风2级","LNN_humidity":"55%"}` | `{"code":0,"msg":"新增成功","data":{"id":28}}` |
+| 18 | `/api/lnn_admin_city/28` | PUT | 同上字段 | `{"code":0,"msg":"修改成功","data":null}` |
+| 19 | `/api/lnn_admin_city/28` | DELETE | — | `{"code":0,"msg":"删除成功","data":null}`（级联删收藏） |
+| 20 | `/api/lnn_admin_user?page=1&size=8&kw=xx` | GET | kw 按用户名/昵称搜索 | `{"code":0,"data":{"list":[…],"total":9,"page":1,"size":8}}` |
+| 21 | `/api/lnn_admin_user` | POST | `{"LNN_username":"testuser2","LNN_password":"abc12345","LNN_nickname":"测试"}`（bcrypt 加密存储） | `{"code":0,"msg":"新增成功","data":{"id":10}}` |
+| 22 | `/api/lnn_admin_user/10` | PUT / DELETE | PUT 同上（密码留空不修改） | `{"code":0,"msg":"修改成功"/"删除成功"}` |
+| 23 | `/api/lnn_admin_favorite?page=1&size=8&kw=xx` | GET / POST / PUT /:id / DELETE /:id | POST `{"LNN_user_id":1,"LNN_city_id":10,"LNN_remark":"接口测试"}`；GET 联查用户名/城市名 | `{"code":0,"msg":"ok"/"新增成功"/"删除成功"}` |
+
+- 说明：3 个实体均具备 列表+搜索+分页+新增+编辑+删除（评分项12）；已用 curl 实测增删改查与 401 拦截全部通过
+- 对应页面：admin.html（仪表盘 + 3 实体管理，ECharts 本地引入）
+- 修改时间：2026-12-04

@@ -37,6 +37,8 @@ var LNN_MOCK = [
 var LNN_PAGE_SIZE = 8;      // 每页卡片数
 var LNN_curRegion = '全部'; // 当前筛选分类
 var LNN_curPage = 1;        // 当前页码
+var LNN_curKw = '';         // 当前搜索关键词（空 = 不搜索）
+var LNN_API_BASE = 'http://localhost:8324';   // 后端地址（评分项10：列表/搜索接口）
 
 /**
  * 功能：全局轻提示 toast，2 秒后自动消失
@@ -112,14 +114,50 @@ function LNN_renderPagination(LNN_data) {
 }
 
 /**
- * 功能：刷新列表与分页（筛选或翻页后调用），并回滚到列表顶部
+ * 功能：优先调用后端列表/搜索接口取城市数据（MySQL 真实数据），接口异常时回退本地模拟过滤
+ *       -有关键词 → GET /api/lnn_city_search?kw=xx（搜索接口）
+ *       -无关键词有区域 → GET /api/lnn_city_list?region=xx（列表接口+区域过滤）
+ *       -默认 → GET /api/lnn_city_list?page=1&size=100（列表接口）
+ */
+async function LNN_getFiltered() {
+    try {
+        var LNN_url;
+        if (LNN_curKw) {
+            LNN_url = LNN_API_BASE + '/api/lnn_city_search?kw=' + encodeURIComponent(LNN_curKw) + '&size=100';
+        } else if (LNN_curRegion !== '全部') {
+            LNN_url = LNN_API_BASE + '/api/lnn_city_list?region=' + encodeURIComponent(LNN_curRegion) + '&size=100';
+        } else {
+            LNN_url = LNN_API_BASE + '/api/lnn_city_list?page=1&size=100';
+        }
+        console.log('[LNN_list] 请求列表/搜索接口：' + LNN_url);
+        const LNN_res = await fetch(LNN_url);
+        const LNN_j = await LNN_res.json();
+        console.log('[LNN_list] 接口响应：', LNN_j);
+        if (LNN_j.code === 0 && LNN_j.data && Array.isArray(LNN_j.data.list)) {
+            return LNN_j.data.list.map(function (LNN_r) {
+                return {
+                    city: LNN_r.city, region: LNN_r.region, icon: LNN_r.icon, weather: LNN_r.weather,
+                    low: LNN_r.low, high: LNN_r.high, aqi: LNN_r.aqi, aqiText: LNN_r.aqiText, wind: LNN_r.wind
+                };
+            });
+        }
+        console.log('[LNN_list] 接口返回异常，回退本地模拟：' + (LNN_j.msg || ''));
+    } catch (LNN_e) {
+        console.error('[LNN_list] 接口请求失败，回退本地模拟：' + LNN_e.message);
+    }
+    return LNN_filterData(LNN_MOCK);
+}
+
+/**
+ * 功能：刷新列表与分页（筛选/搜索/翻页后调用），接口数据驱动渲染并回滚到列表顶部
  */
 function LNN_refreshList() {
-    var LNN_data = LNN_filterData(LNN_MOCK);
-    LNN_renderCards(LNN_data);
-    LNN_renderPagination(LNN_data);
-    document.getElementById('LNN_totalNum').textContent = '共 ' + LNN_data.length + ' 城';
-    document.getElementById('LNN_cityGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    LNN_getFiltered().then(function (LNN_data) {
+        LNN_renderCards(LNN_data);
+        LNN_renderPagination(LNN_data);
+        document.getElementById('LNN_totalNum').textContent = '共 ' + LNN_data.length + ' 城';
+        document.getElementById('LNN_cityGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 }
 
 /**
@@ -169,17 +207,33 @@ function LNN_initPagination() {
 }
 
 /**
+ * 功能：初始化搜索框（输入回车或点击搜索触发 /api/lnn_city_search 关键词搜索）
+ */
+function LNN_initSearch() {
+    var LNN_input = document.getElementById('LNN_searchInput');
+    LNN_input.addEventListener('keyup', function (LNN_e) {
+        if (LNN_e.key !== 'Enter') { return; }
+        LNN_curKw = LNN_input.value.trim();
+        LNN_curPage = 1;
+        console.log('[LNN_list] 搜索关键词：' + (LNN_curKw || '(清空，恢复列表)'));
+        LNN_refreshList();
+    });
+    LNN_input.addEventListener('input', function () {
+        if (LNN_input.value.trim() === '' && LNN_curKw !== '') {
+            LNN_curKw = '';
+            LNN_curPage = 1;
+            LNN_refreshList();
+        }
+    });
+}
+
+/**
  * 功能：尝试从 Supabase 拉取城市+每日预报合并数据，失败回退本地模拟
  */
 function LNN_loadCities() {
     LNN_apiGet('lnn_city', '?select=*&order=sort_order.asc')
         .then(function (LNN_res) {
-            if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length >= 8) {
-                console.log('[LNN_list] 城市数据来自 Supabase，共 ' + LNN_res.data.length + ' 条');
-                // 数据库表暂无 region/aqi 等演示字段，仍以本地模拟数据渲染，接口联通性已在控制台验证
-            } else {
-                console.log('[LNN_list] 使用本地模拟城市数据');
-            }
+            console.log('[LNN_list] Supabase 备用数据源状态：', LNN_res.code === 0 ? '可用' : '未配置（使用 MySQL 接口/本地模拟）');
             LNN_refreshList();
         });
 }
@@ -190,6 +244,7 @@ function LNN_loadCities() {
 function LNN_initListPage() {
     console.log('[LNN_list] 城市列表页初始化');
     LNN_initFilter();
+    LNN_initSearch();
     LNN_initPagination();
     LNN_loadCities();
 }

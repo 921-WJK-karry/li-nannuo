@@ -105,6 +105,29 @@ body {
 
 .LNN_filter_chip:active { transform: scale(.94); }
 
+/* 搜索框（调用 /api/lnn_city_search 关键词搜索接口） */
+.LNN_search_box { margin-top: 10px; }
+
+.LNN_search_input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e3e6ea;
+    background: #fff;
+    border-radius: 18px;
+    font-size: 13.5px;
+    color: #2c3e50;
+    padding: 9px 16px;
+    outline: none;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.LNN_search_input:focus {
+    border-color: #4a90e2;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, .12);
+}
+
+.LNN_search_input::placeholder { color: #b0b4ba; }
+
 .LNN_filter_chip.LNN_chip_on {
     background: linear-gradient(135deg, #4a90e2, #2e7ce6);
     border-color: transparent;

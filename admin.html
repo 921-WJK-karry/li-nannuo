@@ -1,0 +1,139 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-后台管理（仪表盘图表 + 城市/用户/收藏 3 实体增删改查 + 搜索分页 + 鉴权拦截）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>准点天气-后台管理 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_admin.css">
+</head>
+<body class="LNN_admin_body">
+
+    <!-- 左侧导航 -->
+    <aside class="LNN_adm_side">
+        <div class="LNN_adm_logo">
+            <span class="LNN_adm_logo_icon">⛅</span>
+            <div>
+                <p class="LNN_adm_logo_t">准点天气</p>
+                <p class="LNN_adm_logo_s">后台管理系统</p>
+            </div>
+        </div>
+        <nav class="LNN_adm_nav" id="LNN_admNav">
+            <button class="LNN_adm_nav_item LNN_nav_on" data-sec="dash">
+                <span class="LNN_adm_nav_icon">📊</span>仪表盘
+            </button>
+            <button class="LNN_adm_nav_item" data-sec="city">
+                <span class="LNN_adm_nav_icon">🏙️</span>城市管理
+            </button>
+            <button class="LNN_adm_nav_item" data-sec="user">
+                <span class="LNN_adm_nav_icon">👥</span>用户管理
+            </button>
+            <button class="LNN_adm_nav_item" data-sec="fav">
+                <span class="LNN_adm_nav_icon">⭐</span>收藏管理
+            </button>
+        </nav>
+        <button class="LNN_adm_logout" id="LNN_admLogout">退出登录</button>
+        <p class="LNN_adm_copyright">24002120324 李南诺</p>
+    </aside>
+
+    <!-- 右侧主区域 -->
+    <main class="LNN_adm_main">
+        <header class="LNN_adm_head">
+            <h1 class="LNN_adm_title" id="LNN_admTitle">仪表盘</h1>
+            <p class="LNN_adm_user" id="LNN_admUser">--</p>
+        </header>
+
+        <!-- 仪表盘（图表由 /api/lnn_admin_stat 真实数据驱动） -->
+        <section class="LNN_adm_sec LNN_sec_on" id="LNN_secDash">
+            <div class="LNN_stat_cards">
+                <div class="LNN_stat_card">
+                    <span class="LNN_stat_icon">🏙️</span>
+                    <div><p class="LNN_stat_num" id="LNN_statCity">0</p><p class="LNN_stat_label">城市总数</p></div>
+                </div>
+                <div class="LNN_stat_card">
+                    <span class="LNN_stat_icon">👥</span>
+                    <div><p class="LNN_stat_num" id="LNN_statUser">0</p><p class="LNN_stat_label">注册用户</p></div>
+                </div>
+                <div class="LNN_stat_card">
+                    <span class="LNN_stat_icon">⭐</span>
+                    <div><p class="LNN_stat_num" id="LNN_statFav">0</p><p class="LNN_stat_label">收藏总数</p></div>
+                </div>
+            </div>
+            <div class="LNN_chart_grid">
+                <div class="LNN_chart_box"><h3 class="LNN_chart_t">AQI 最高的 10 个城市</h3><div class="LNN_chart" id="LNN_chartAqi"></div></div>
+                <div class="LNN_chart_box"><h3 class="LNN_chart_t">天气类型分布</h3><div class="LNN_chart" id="LNN_chartWeather"></div></div>
+            </div>
+            <div class="LNN_chart_grid">
+                <div class="LNN_chart_box"><h3 class="LNN_chart_t">区域城市数量</h3><div class="LNN_chart" id="LNN_chartRegion"></div></div>
+                <div class="LNN_chart_box"><h3 class="LNN_chart_t">最新注册用户</h3>
+                    <table class="LNN_table LNN_table_plain">
+                        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>注册时间</th></tr></thead>
+                        <tbody id="LNN_recentUsers"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 城市管理（实体1：增删改查+搜索+分页） -->
+        <section class="LNN_adm_sec" id="LNN_secCity">
+            <div class="LNN_tool_bar">
+                <input class="LNN_adm_search" id="LNN_cityKw" type="search" placeholder="搜索城市名/省份">
+                <button class="LNN_btn LNN_btn_primary" id="LNN_cityAdd">+ 新增城市</button>
+            </div>
+            <table class="LNN_table">
+                <thead><tr><th>ID</th><th>城市</th><th>省份</th><th>区域</th><th>天气</th><th>温度</th><th>AQI</th><th>风力</th><th>操作</th></tr></thead>
+                <tbody id="LNN_cityRows"></tbody>
+            </table>
+            <nav class="LNN_adm_pager" id="LNN_cityPager"></nav>
+        </section>
+
+        <!-- 用户管理（实体2：增删改查+搜索+分页） -->
+        <section class="LNN_adm_sec" id="LNN_secUser">
+            <div class="LNN_tool_bar">
+                <input class="LNN_adm_search" id="LNN_userKw" type="search" placeholder="搜索用户名/昵称">
+                <button class="LNN_btn LNN_btn_primary" id="LNN_userAdd">+ 新增用户</button>
+            </div>
+            <table class="LNN_table">
+                <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>手机号</th><th>邮箱</th><th>注册时间</th><th>操作</th></tr></thead>
+                <tbody id="LNN_userRows"></tbody>
+            </table>
+            <nav class="LNN_adm_pager" id="LNN_userPager"></nav>
+        </section>
+
+        <!-- 收藏管理（实体3：增删改查+搜索+分页） -->
+        <section class="LNN_adm_sec" id="LNN_secFav">
+            <div class="LNN_tool_bar">
+                <input class="LNN_adm_search" id="LNN_favKw" type="search" placeholder="搜索用户名/城市/备注">
+                <button class="LNN_btn LNN_btn_primary" id="LNN_favAdd">+ 新增收藏</button>
+            </div>
+            <table class="LNN_table">
+                <thead><tr><th>ID</th><th>用户</th><th>城市</th><th>备注</th><th>收藏时间</th><th>操作</th></tr></thead>
+                <tbody id="LNN_favRows"></tbody>
+            </table>
+            <nav class="LNN_adm_pager" id="LNN_favPager"></nav>
+        </section>
+    </main>
+
+    <!-- 新增/编辑弹窗（通用） -->
+    <div class="LNN_modal_mask" id="LNN_modalMask">
+        <div class="LNN_modal">
+            <h3 class="LNN_modal_title" id="LNN_modalTitle">新增</h3>
+            <div class="LNN_modal_fields" id="LNN_modalFields"></div>
+            <div class="LNN_modal_btns">
+                <button class="LNN_btn" id="LNN_modalCancel">取消</button>
+                <button class="LNN_btn LNN_btn_primary" id="LNN_modalSave">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局提示 -->
+    <div class="LNN_toast" id="LNN_toast"></div>
+
+    <script src="frontend/js/echarts.min.js"></script>
+    <script src="frontend/js/LNN_admin.js"></script>
+</body>
+</html>

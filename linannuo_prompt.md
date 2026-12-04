@@ -463,3 +463,12 @@
 > 实现一个语音识别的功能，使用七牛的Qwen-Audio-3.0-ASR-Flash模型，输入语音，输出文字。（新建 speech.html 语音识别页：麦克风 MediaRecorder 录音 / 本地音频文件上传（wav/mp3/m4a 等）→ base64 → 后端代理 POST /api/lnn_asr_transcribe（.env 新增 QINIU_ASR_MODEL）→ 七牛 chat/completions input_audio 格式 → 返回识别文字；控制台打印发送与返回数据；TTS 生成测试语音验证；首页/导航加入口）
 
 ---
+
+## 记录 47
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 根据《高级网页设计I 三级项目实验指导书》逐项核查代码，除演示视频外补齐全部缺口：1) 后台管理 admin.html（登录鉴权拦截 401、城市/用户/收藏 3 实体增删改查+搜索+分页）+ ECharts 仪表盘（本地引入，图表数据来自统计接口真实数据）；2) 补列表/详情/搜索 3 个真实接口（GET /api/lnn_city_list、GET /api/lnn_city_detail、GET /api/lnn_city_search，MySQL 数据驱动），list.html/detail.html 改调接口+本地兜底；3) 小修：启动后台.bat 改名 start-backend.bat（汉字文件名扣分项）、mysqldump 导出数据库 SQL、后续提交信息加 feat/fix 前缀
+
+---
