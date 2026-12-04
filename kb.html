@@ -1,0 +1,93 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-知识库管理（RAG：文件上传解析 / 列表删除 / 基于知识库的问答）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-知识库管理 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_kb.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头 -->
+    <header class="LNN_kb_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">4:10</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_kb_nav">
+            <button class="LNN_back_btn" id="LNN_btnBack" aria-label="返回">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="LNN_kb_title_box">
+                <h1 class="LNN_kb_title">知识库管理（RAG）</h1>
+                <p class="LNN_kb_sub" id="LNN_kbStat">知识库加载中…</p>
+            </div>
+            <a class="LNN_svc_jump" href="service.html" aria-label="去在线客服">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M4 12a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="2.5" y="12" width="4" height="6" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="17.5" y="12" width="4" height="6" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="LNN_kb_main">
+
+        <!-- 上传模块 -->
+        <section class="LNN_kb_card">
+            <h2 class="LNN_kb_card_title">知识库文件上传</h2>
+            <div class="LNN_dropzone" id="LNN_dropzone">
+                <svg viewBox="0 0 24 24" class="LNN_dz_icon"><path d="M12 16V4m0 0 4 4m-4-4-4 4" fill="none" stroke="#4a90e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="#4a90e2" stroke-width="2" stroke-linecap="round"/></svg>
+                <p class="LNN_dz_main">点击选择或拖拽文件到此处</p>
+                <p class="LNN_dz_sub">支持 doc / docx / pptx / pdf / txt，15MB 以内</p>
+            </div>
+            <input type="file" id="LNN_fileInput" accept=".doc,.docx,.pptx,.pdf,.txt" hidden>
+            <div class="LNN_upload_prog" id="LNN_uploadProg">
+                <div class="LNN_upload_bar" id="LNN_uploadBar"></div>
+            </div>
+            <p class="LNN_upload_msg" id="LNN_uploadMsg"></p>
+        </section>
+
+        <!-- 文件列表 -->
+        <section class="LNN_kb_card">
+            <div class="LNN_kb_row_head">
+                <h2 class="LNN_kb_card_title">知识库文件列表</h2>
+                <button class="LNN_refresh_btn" id="LNN_btnRefresh" aria-label="刷新列表">
+                    <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 2.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <ul class="LNN_file_list" id="LNN_fileList"></ul>
+        </section>
+
+        <!-- RAG 问答 -->
+        <section class="LNN_kb_card">
+            <h2 class="LNN_kb_card_title">知识库问答（检索增强生成）</h2>
+            <div class="LNN_qa_box" id="LNN_qaBox">
+                <div class="LNN_qa_item LNN_qa_ai"><div class="LNN_qa_bubble">我是基于知识库的问答助手。提问后，系统会先检索知识库最相关的 3 个片段，再交给大模型生成答案（后端控制台可见发送与返回的数据）。知识库暂无相关内容时会如实告知。</div></div>
+            </div>
+            <div class="LNN_qa_inputbar">
+                <input class="LNN_qa_input" type="text" id="LNN_qaInput" placeholder="向知识库提问，例如：天气数据多久更新一次？" maxlength="300">
+                <button class="LNN_qa_send" id="LNN_qaSend" aria-label="发送">
+                    <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <div class="LNN_qa_faq">
+                <button class="LNN_qa_chip" data-q="天气数据是从哪里来的？多久更新一次？">数据来源与更新频率</button>
+                <button class="LNN_qa_chip" data-q="用户密码是怎么保存的？">密码怎么保存？</button>
+                <button class="LNN_qa_chip" data-q="怎么添加和切换城市？">怎么添加城市？</button>
+            </div>
+        </section>
+    </main>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_kb.js"></script>
+</body>
+</html>

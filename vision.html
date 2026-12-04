@@ -1,0 +1,76 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-图像识别（上传/拖拽图片 → Qwen3-VL 视觉模型 → 返回中文图片描述）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-图像识别 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_vision.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头 -->
+    <header class="LNN_vi_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">4:30</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_vi_nav">
+            <button class="LNN_back_btn" id="LNN_btnBack" aria-label="返回">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="LNN_vi_title_box">
+                <h1 class="LNN_vi_title">图像识别</h1>
+                <p class="LNN_vi_sub" id="LNN_viStatus">Qwen3-VL 视觉模型 · 就绪</p>
+            </div>
+            <a class="LNN_kb_jump" href="kb.html" aria-label="去知识库">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M4 19V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7h7M9 11h7M9 15h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="LNN_vi_main">
+
+        <!-- 上传区 -->
+        <section class="LNN_vi_card">
+            <h2 class="LNN_vi_card_title">上传图片</h2>
+            <div class="LNN_vi_drop" id="LNN_viDrop">
+                <svg viewBox="0 0 24 24" class="LNN_vi_dzicon"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="#4a90e2" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="#4a90e2"/><path d="M5 17l4.5-4.5L13 16l3-3 3.5 3.5" fill="none" stroke="#4a90e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <p class="LNN_vi_dzmain">点击选择或拖拽图片到此处</p>
+                <p class="LNN_vi_dzsub">支持 png / jpg / webp / gif，自动压缩后识别</p>
+            </div>
+            <input type="file" id="LNN_viInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <div class="LNN_vi_preview" id="LNN_viPreview">
+                <img id="LNN_viImg" alt="预览图片">
+            </div>
+            <div class="LNN_vi_prog" id="LNN_viProg"><div class="LNN_vi_bar" id="LNN_viBar"></div></div>
+            <p class="LNN_vi_msg" id="LNN_viMsg"></p>
+        </section>
+
+        <!-- 识别结果 -->
+        <section class="LNN_vi_card">
+            <div class="LNN_vi_rowhead">
+                <h2 class="LNN_vi_card_title">识别结果</h2>
+                <button class="LNN_vi_again" id="LNN_btnAgain" hidden>再识别一次</button>
+            </div>
+            <div class="LNN_vi_result" id="LNN_viResult">
+                <p class="LNN_vi_placeholder">上传图片后，点击下方按钮开始识别</p>
+            </div>
+            <button class="LNN_vi_go" id="LNN_btnGo" disabled>开始识别</button>
+        </section>
+    </main>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_vision.js"></script>
+</body>
+</html>

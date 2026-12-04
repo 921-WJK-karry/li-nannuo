@@ -1,0 +1,83 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-语音识别（麦克风录音 / 音频文件上传 → 七牛 ASR 模型 → 输出文字）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-语音识别 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_speech.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头 -->
+    <header class="LNN_sp_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">4:50</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_sp_nav">
+            <button class="LNN_back_btn" id="LNN_btnBack" aria-label="返回">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="LNN_sp_title_box">
+                <h1 class="LNN_sp_title">语音识别</h1>
+                <p class="LNN_sp_sub" id="LNN_spStatus">ASR 模型 · 就绪</p>
+            </div>
+            <a class="LNN_vi_jump" href="vision.html" aria-label="去图像识别">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="#fff"/><path d="M5 17l4.5-4.5L13 16l3-3 3.5 3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="LNN_sp_main">
+
+        <!-- 录音模块 -->
+        <section class="LNN_sp_card">
+            <h2 class="LNN_sp_card_title">方式一：麦克风录音</h2>
+            <div class="LNN_sp_rec_area">
+                <button class="LNN_sp_mic" id="LNN_btnMic" aria-label="开始录音">
+                    <svg viewBox="0 0 24 24" class="LNN_svg_big"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <p class="LNN_sp_rectip" id="LNN_recTip">点击麦克风开始录音</p>
+                <div class="LNN_sp_wave" id="LNN_recWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+        </section>
+
+        <!-- 文件上传 -->
+        <section class="LNN_sp_card">
+            <h2 class="LNN_sp_card_title">方式二：上传音频文件</h2>
+            <div class="LNN_sp_drop" id="LNN_spDrop">
+                <svg viewBox="0 0 24 24" class="LNN_svg_mid"><path d="M9 18V6l10-2v11" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="#e8590c" stroke-width="1.8"/><circle cx="16.5" cy="15" r="2.5" fill="none" stroke="#e8590c" stroke-width="1.8"/></svg>
+                <p class="LNN_sp_dropmain">点击选择音频文件</p>
+                <p class="LNN_sp_dropsub">支持 wav / mp3 / m4a / webm / ogg</p>
+            </div>
+            <input type="file" id="LNN_spInput" accept="audio/wav,audio/mp3,audio/mpeg,audio/m4a,audio/x-m4a,audio/webm,audio/ogg" hidden>
+            <p class="LNN_sp_filename" id="LNN_spFilename"></p>
+        </section>
+
+        <!-- 识别结果 -->
+        <section class="LNN_sp_card">
+            <div class="LNN_sp_rowhead">
+                <h2 class="LNN_sp_card_title">识别结果</h2>
+                <button class="LNN_sp_copy" id="LNN_btnCopy" hidden>复制文字</button>
+            </div>
+            <div class="LNN_sp_result" id="LNN_spResult">
+                <p class="LNN_sp_placeholder">录音或上传音频后，自动开始识别语音内容</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_speech.js"></script>
+</body>
+</html>

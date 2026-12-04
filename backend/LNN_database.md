@@ -359,3 +359,22 @@ INSERT INTO lnn_user (LNN_username, LNN_password, LNN_nickname, LNN_phone, LNN_e
 ```
 
 （以上密码哈希均为 bcrypt(password='123456', saltRounds=10) 的结果；注册新用户时由后端 bcrypt.hash 实时加密）
+
+-- 记录 6（2026-12-04 记录44）：知识库 RAG 两张表（启动时自动建立）
+CREATE TABLE IF NOT EXISTS LNN_kb_file (
+  LNN_file_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_filename VARCHAR(200) NOT NULL,
+  LNN_filetype VARCHAR(10) NOT NULL,
+  LNN_chunk_count INT DEFAULT 0,
+  LNN_vec_mode VARCHAR(20) DEFAULT 'keyword',
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS LNN_kb_chunk (
+  LNN_chunk_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_file_id INT NOT NULL,
+  LNN_content MEDIUMTEXT NOT NULL,
+  LNN_vector MEDIUMTEXT,
+  INDEX idx_kb_file (LNN_file_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- 种子数据：backend/kb/ 下 2 个内置知识文件（准点天气产品知识手册.txt 4 块、
+-- 准点天气常见问题FAQ.docx 3 块）启动时空库自动解析入库，含 bge-m3 1024 维向量 JSON

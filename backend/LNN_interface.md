@@ -145,3 +145,86 @@
   转发 {BASE_URL}/chat/completions（OpenAI 兼容）；
   仅保留最近 12 条消息、单条 2000 字截断；key 不下发前端；免费模型偶发限流已做自动重试（2 次）与友好提示
 - 修改时间：2026-12-04（记录 43 环境变量改名为 QINIU_CUSTOMER_SERVICE_*）
+
+### 5. POST /api/lnn_kb_upload（知识库文件上传解析，RAG）
+- 请求：multipart/form-data，字段名 file（doc/docx/pptx/pdf/txt，≤15MB）
+- 成功响应：`{ "code": 0, "msg": "上传并解析成功", "data": { "fileId": 3, "filename": "xx.docx", "chunks": 3, "vecMode": "bge-m3", "chars": 708 } }`
+- 说明：解析（docx/pptx 走 zip+XML 提取、pdf 走 pdf-parse、doc 二进制尽力提取）→ 400 字分块 → 硅流 BAAI/bge-m3 向量化（失败回退 keyword 模式）→ 入库 LNN_kb_file/LNN_kb_chunk
+- 修改时间：2026-12-04
+
+### 6. GET /api/lnn_kb_files（知识库文件列表）
+- 成功响应：`{ "code": 0, "data": { "files": [ { "LNN_file_id": 1, "LNN_filename": "准点天气产品知识手册.txt", "LNN_filetype": "txt", "LNN_chunk_count": 4, "LNN_vec_mode": "bge-m3", "LNN_created_at": "…" } ], "total": 2 } }`
+- 修改时间：2026-12-04
+
+### 7. DELETE /api/lnn_kb_delete/:id（删除知识文件及全部知识块）
+- 成功响应：`{ "code": 0, "msg": "已删除 xx", "data": null }`
+- 修改时间：2026-12-04
+
+### 8. POST /api/lnn_kb_query（基于知识库的 RAG 问答）
+- 请求参数：`{ "question": "天气数据是从哪里来的？多久更新一次？" }`
+- 成功响应：
+
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "answer": "您好！我是小准……（依据知识库生成）",
+  "sources": [ { "filename": "准点天气产品知识手册.txt", "score": 0.715 } ] } }
+```
+
+- 说明：向量余弦检索 top3（回退 bigram 关键词）→ 拼装 system 上下文 → 七牛客服模型生成；
+  服务端控制台完整打印【发送给大模型的数据】与【大模型返回的数据】；
+  知识库无相关内容时模型如实告知不编造
+- 修改时间：2026-12-04
+
+### 9. POST /api/lnn_vision_describe（图像识别，Qwen3-VL 视觉模型）
+- 请求参数（JSON body）：
+
+```json
+{ "image": "data:image/jpeg;base64,/9j/4AAQ..." }
+```
+
+- 成功响应：
+
+```json
+{
+  "code": 0, "msg": "ok",
+  "data": {
+    "description": "这张图片展示了……（80~150 字中文描述）",
+    "model": "Qwen/Qwen3-VL-8B-Instruct"
+  }
+}
+```
+
+- 失败响应（类型/大小）：`{ "code": 1, "msg": "请上传 png/jpg/webp/gif 图片", "data": null }`
+- 说明：后端读取 .env 的 SILICONFLOW_API_KEY 与 SILICONFLOW_VISION_MODEL（Qwen/Qwen3-VL-8B-Instruct），
+  以 OpenAI 兼容 messages（image_url + text）调用 {SILICONFLOW_BASE_URL}/chat/completions；
+  前端已 Canvas 等比压缩至最长边 1024px（jpeg 0.85）；服务端控制台打印发送与返回数据（图片截断显示）
+- 修改时间：2026-12-04
+
+### 10. POST /api/lnn_asr_transcribe（语音识别，七牛 qwen3.8-omni-flash 音频转文字）
+- 请求参数（JSON body）：
+
+```json
+{ "audio": "data:audio/wav;base64,UklGRh..." }
+```
+
+- 成功响应：
+
+```json
+{
+  "code": 0, "msg": "ok",
+  "data": {
+    "text": "大连今天多云转小雨，出门请记得带伞。",
+    "model": "qwen/qwen3.8-omni-flash"
+  }
+}
+```
+
+- 失败响应（类型）：`{ "code": 1, "msg": "仅支持 wav / mp3 / m4a / webm / ogg 音频", "data": null }`
+- 失败响应（大小）：`{ "code": 1, "msg": "音频过大（>10MB），请压缩后再试", "data": null }`
+- 说明：后端读取 .env 的 QINIU_ASR_API_KEY / QINIU_ASR_BASE_URL（https://api.qnaigc.com/v1）/
+  QINIU_ASR_MODEL（qwen/qwen3.8-omni-flash）；用户指定的 Qwen-Audio-3.0-ASR-Flash 经实测
+  不存在于七牛网关（/v1/models 共 95 个模型中唯一音频模型为 qwen/qwen3.8-omni-flash），已替换；
+  调用格式为 OpenAI 兼容 messages，content 为 [{type:'input_audio',input_audio:{data:'完整dataURL',format:'wav'}},{type:'text',...}]；
+  express.json 限制已放宽至 12mb 以支持音频 base64；
+  服务端控制台打印发送与返回数据（音频截断显示）；实测转写逐字正确
+- 修改时间：2026-12-04

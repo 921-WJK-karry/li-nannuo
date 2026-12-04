@@ -436,3 +436,30 @@
 > QINIU_CUSTOMER_SERVICE_BASE_URL=https://api.qnaigc.com/v1 / QINIU_CUSTOMER_SERVICE_MODEL=qiniu/conatus-free / QINIU_CUSTOMER_SERVICE_API_KEY=sk-06e8...（按此命名更新 .env 与 server.js 读取逻辑）
 
 ---
+
+## 记录 44
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 完成知识库文件上传功能，构建2个知识库文件，完成基于知识库的问答，支持doc和docx，ppt，完成知识库管理（RAG）：基于本地文件（如 PDF/TXT）上传、解析，构建专属自动客服或问答系统，包括知识库文件上传模块。在控制台输出发送给大模型的数据和接受自大模型的数据。（实现：backend/LNN_rag.js 解析doc/docx/ppt/pdf/txt→分块→硅流 bge-m3 向量（失败回退关键词 bigram 检索）→MySQL LNN_kb_file/LNN_kb_chunk 表；接口：上传/列表/删除/KB问答（检索 top3 拼装上下文调七牛客服模型，控制台打印发送与返回数据）；内置 2 个种子知识文件自动入库；新建 kb.html 知识库管理页：上传/列表删除/RAG 问答对话）
+
+---
+
+## 记录 45
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 完成图像识别功能，上传图片，返回该图片的描述，使用已有的api-key和模型（使用 .env 预留的 SILICONFLOW_VISION_MODEL=Qwen/Qwen3-VL-8B-Instruct + SILICONFLOW_API_KEY；新建 vision.html 图像识别页：上传/拖拽→Canvas 压缩→base64→后端代理 POST /api/lnn_vision_describe（OpenAI 兼容 image_url 格式）→返回中文描述；控制台打印发送与返回数据；首页/导航加入口）
+
+---
+
+## 记录 46
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 实现一个语音识别的功能，使用七牛的Qwen-Audio-3.0-ASR-Flash模型，输入语音，输出文字。（新建 speech.html 语音识别页：麦克风 MediaRecorder 录音 / 本地音频文件上传（wav/mp3/m4a 等）→ base64 → 后端代理 POST /api/lnn_asr_transcribe（.env 新增 QINIU_ASR_MODEL）→ 七牛 chat/completions input_audio 格式 → 返回识别文字；控制台打印发送与返回数据；TTS 生成测试语音验证；首页/导航加入口）
+
+---
