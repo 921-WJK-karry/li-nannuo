@@ -4,10 +4,11 @@
 
 ## 一、项目结构与技术栈
 
-- 前端：`frontend/` 目录
+- 前端：HTML 页面文件位于**项目根目录**（如 index.html、list.html、database.html）
   - 原生 HTML、CSS、JavaScript，禁止使用任何第三方库、框架、CDN 链接
-  - 目录结构：`frontend/` 下建 `css/`、`js/`、`fonts/`、`images/` 子目录；
+  - 目录结构：`frontend/` 下建 `css/`、`js/`、`fonts/`、`images/` 子目录存放样式、脚本与资源；
     `fonts/` 存放 iconfont 图标文件（如果有）
+  - HTML 中引用资源路径统一带 `frontend/` 前缀（如 `frontend/css/LNN_index.css`）
   - 禁止使用带文字的截图充当页面图片（截图中的文字必须用真实 HTML 文本实现）
 - 后端：`backend/` 目录，Node.js + Express，RESTful + MVC 风格
   - 所有接口以 `/api/` 为前缀，端口固定为 `8324`（324 为本人学号最后三位）
@@ -62,7 +63,7 @@
 ## 四、前端约定
 
 - 服务器返回的数据和错误信息输出到浏览器控制台（`console.log` / `console.error`）
-- 新建 HTML 页面后，在 `frontend/index.html` 中追加超链接入口；文件名包含 `detail` 的页面除外
+- 新建 HTML 页面后，在根目录 `index.html` 中追加超链接入口；文件名包含 `detail` 的页面除外
 
 ## 五、Git
 

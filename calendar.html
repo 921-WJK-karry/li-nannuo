@@ -1,0 +1,97 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-万年历页（二级页面：月历网格、农历节日标注、宜忌黄历卡片）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-万年历 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_calendar.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头：状态栏 + 红色日历导航 -->
+    <header class="LNN_header">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">2:00</span>
+            <span class="LNN_status_icons">
+                <b class="LNN_st_4g">4G</b>
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_cal_nav">
+            <h1 class="LNN_cal_title" id="LNN_calTitle">2026年12月 <i>▼</i></h1>
+            <button class="LNN_cal_refresh" id="LNN_calRefresh" aria-label="回到今天">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M18 2.5v4.2h-4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主体 -->
+    <main class="LNN_main">
+
+        <!-- 月历网格 -->
+        <section class="LNN_calendar_card LNN_page">
+            <div class="LNN_week_row">
+                <span class="LNN_week_name">日</span><span class="LNN_week_name">一</span><span class="LNN_week_name">二</span><span class="LNN_week_name">三</span><span class="LNN_week_name">四</span><span class="LNN_week_name">五</span><span class="LNN_week_name">六</span>
+            </div>
+            <div class="LNN_days_grid" id="LNN_daysGrid">
+                <!-- JS 数据驱动渲染 -->
+            </div>
+        </section>
+
+        <!-- 农历详情卡片 -->
+        <section class="LNN_lunar_card LNN_page">
+            <h2 class="LNN_lunar_title" id="LNN_lunarTitle">十月廿六</h2>
+            <p class="LNN_lunar_meta" id="LNN_lunarMeta">第49周 周五 丙午年 己亥月 壬子日[属马]</p>
+
+            <div class="LNN_yi_row">
+                <b class="LNN_tag_yi">宜</b>
+                <p class="LNN_yi_text" id="LNN_yiText">嫁娶 造车器 出行 会亲友 移徙 入宅 修造…</p>
+                <a class="LNN_almanac_btn" href="calendar.html" id="LNN_almanacBtn">查看<br>黄历</a>
+            </div>
+            <div class="LNN_yi_row">
+                <b class="LNN_tag_ji">忌</b>
+                <p class="LNN_ji_text" id="LNN_jiText">开市 纳采 造庙 安床 开渠 安葬</p>
+            </div>
+
+            <div class="LNN_countdown_row">
+                <span class="LNN_cd_icon">🕘</span>
+                <span class="LNN_cd_text" id="LNN_cdText">距离 2027年元旦 还有28天</span>
+                <a class="LNN_cd_more" href="calendar.html" id="LNN_cdMore">更多 ›</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚：底部导航 -->
+    <nav class="LNN_tabbar">
+        <a class="LNN_tab_item" href="index.html" data-page="home">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
+            <span>首页</span>
+        </a>
+        <a class="LNN_tab_item LNN_tab_on" href="calendar.html" data-page="calendar">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            <span>万年历</span>
+        </a>
+        <a class="LNN_tab_item" href="air.html" data-page="air">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h11a3 3 0 1 0-3-3"/><path d="M4 13h15a3 3 0 1 1-3 3"/><path d="M4 18h7"/></svg>
+            <span>空气质量</span>
+        </a>
+        <a class="LNN_tab_item" href="setting.html" data-page="setting">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+            <span>设置</span>
+        </a>
+    </nav>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_api.js"></script>
+<script src="frontend/js/LNN_calendar.js"></script>
+</body>
+</html>

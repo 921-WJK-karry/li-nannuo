@@ -1,0 +1,323 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-04 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-万年历页样式（红色日历 1:1 还原）
+*/
+:root {
+    --LNN_bg: #f5f6fa;
+    --LNN_text: #22303e;
+    --LNN_sub: #8a97a5;
+    --LNN_blue: #2e7ce6;
+    --LNN_red: #df4438;
+    --LNN_red_deep: #e0342c;
+    --LNN_green: #1a9e4b;
+    --LNN_shadow: 0 8px 24px rgba(40, 60, 90, .06);
+    --LNN_font: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: var(--LNN_font);
+    font-size: 14px;
+    background: #e9ebf0;
+    color: var(--LNN_text);
+}
+
+.LNN_app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--LNN_bg);
+    position: relative;
+    padding-bottom: 74px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .12);
+}
+
+.LNN_page { animation: LNN_fadein .38s cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes LNN_fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 页头 */
+.LNN_header { background: var(--LNN_red); }
+
+.LNN_statusbar {
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px 0;
+    color: #fff;
+}
+
+.LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
+.LNN_st_4g { font-size: 10px; }
+
+.LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
+.LNN_st_signal i { width: 2.5px; background: #fff; border-radius: 1px; }
+.LNN_st_signal i:nth-child(1) { height: 4px; }
+.LNN_st_signal i:nth-child(2) { height: 7px; }
+.LNN_st_signal i:nth-child(3) { height: 10px; }
+.LNN_st_signal i:nth-child(4) { height: 13px; }
+
+.LNN_st_battery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: var(--LNN_red);
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+.LNN_cal_nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 14px 16px 16px;
+}
+
+.LNN_cal_title { font-size: 18px; font-weight: 700; color: #fff; }
+.LNN_cal_title i { font-style: normal; font-size: 12px; margin-left: 4px; opacity: .9; }
+
+.LNN_cal_refresh {
+    position: absolute;
+    right: 14px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: transform .5s;
+}
+.LNN_cal_refresh:active { transform: rotate(360deg); }
+
+.LNN_svg { width: 18px; height: 18px; }
+
+/* 月历卡片 */
+.LNN_main { padding-bottom: 4px; }
+
+.LNN_calendar_card {
+    background: #fff;
+    margin: 12px;
+    padding: 12px 10px 16px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: var(--LNN_shadow);
+}
+
+.LNN_week_row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 2px 2px 10px;
+}
+
+.LNN_week_name {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--LNN_red);
+}
+
+.LNN_days_grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 14px;
+}
+
+.LNN_day_cell {
+    text-align: center;
+    padding: 5px 0 4px;
+    border-radius: 12px;
+    margin: 0 1px;
+    cursor: pointer;
+    transition: background .25s;
+    animation: LNN_fadein .3s ease both;
+}
+
+.LNN_day_num { font-size: 19px; font-weight: 700; color: #1a2b3c; line-height: 1.15; }
+
+.LNN_day_lunar { font-size: 11px; color: var(--LNN_sub); margin-top: 3px; }
+
+/* 周末红字 */
+.LNN_day_cell.LNN_weekend .LNN_day_num { color: var(--LNN_red_deep); }
+
+/* 非本月日期置灰 */
+.LNN_day_cell.LNN_out .LNN_day_num,
+.LNN_day_cell.LNN_out .LNN_day_lunar { color: #c3c8cf; font-weight: 400; }
+
+/* 节气/节日着色 */
+.LNN_day_lunar.LNN_term { color: var(--LNN_green); font-weight: 700; }
+.LNN_day_lunar.LNN_festival { color: var(--LNN_red_deep); font-weight: 700; }
+
+/* 休班徽章 */
+.LNN_day_rest {
+    position: absolute;
+    top: -1px;
+    right: 6px;
+    font-size: 9px;
+    color: #fff;
+    background: #86c96f;
+    border-radius: 6px 6px 6px 1px;
+    padding: 0 3px;
+}
+
+/* 今天选中：红色圆角块 */
+.LNN_day_cell.LNN_day_on {
+    background: var(--LNN_red);
+}
+
+.LNN_day_cell.LNN_day_on .LNN_day_num,
+.LNN_day_cell.LNN_day_on .LNN_day_lunar { color: #fff; }
+
+/* 农历详情卡片 */
+.LNN_lunar_card {
+    background: #fff;
+    margin: 0 12px 12px;
+    padding: 16px 16px 14px;
+    border-radius: 16px;
+    box-shadow: var(--LNN_shadow);
+}
+
+.LNN_lunar_title {
+    font-family: "STKaiti", "KaiTi", "PingFang SC", serif;
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--LNN_red_deep);
+    letter-spacing: 3px;
+}
+
+.LNN_lunar_meta { margin-top: 8px; font-size: 12.5px; color: #4a5c6e; }
+
+.LNN_yi_row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    position: relative;
+}
+
+.LNN_tag_yi, .LNN_tag_ji {
+    flex: none;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-top: 2px;
+}
+
+.LNN_tag_yi { background: var(--LNN_green); }
+.LNN_tag_ji { background: var(--LNN_red_deep); }
+
+.LNN_yi_text, .LNN_ji_text {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #3a4a5a;
+}
+
+.LNN_almanac_btn {
+    position: absolute;
+    right: 0;
+    top: -4px;
+    background: linear-gradient(135deg, #ffb35c, #ff8f3d);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    border-radius: 10px;
+    padding: 5px 10px;
+    box-shadow: 0 4px 10px rgba(255, 143, 61, .35);
+    transition: transform .15s;
+}
+.LNN_almanac_btn:active { transform: scale(.93); }
+
+.LNN_countdown_row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #f2f4f8;
+    margin-top: 14px;
+    padding-top: 12px;
+}
+
+.LNN_cd_icon { font-size: 15px; }
+.LNN_cd_text { flex: 1; font-size: 13px; color: #3a4a5a; }
+.LNN_cd_more { font-size: 12px; color: var(--LNN_sub); }
+
+/* 底部导航（与其他页一致） */
+.LNN_tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 62px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #eef0f4;
+    z-index: 50;
+    padding: 0 8px;
+}
+
+.LNN_tab_item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    color: #1a1a1a;
+    padding: 8px 0;
+    border-radius: 18px;
+    transition: background .25s, color .25s;
+}
+
+.LNN_tab_item span { line-height: 1; }
+
+.LNN_tab_item.LNN_tab_on {
+    flex: 0 0 88px;
+    flex-direction: row;
+    gap: 6px;
+    color: #fff;
+    background: var(--LNN_blue);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(46, 124, 230, .35);
+}
+
+.LNN_nav_icon { width: 18px; height: 18px; }
+
+.LNN_tab_item:not(.LNN_tab_on):active { color: var(--LNN_blue); }
+
+/* Toast */
+.LNN_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 110px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(20, 28, 38, .82);
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 999;
+    max-width: 80%;
+    text-align: center;
+}
+
+.LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }

@@ -25,7 +25,7 @@ LNN_loadEnv();
 
 LNN_app.use(LNN_cors());                      // 开放全部跨域（仅课程作业使用）
 LNN_app.use(LNN_express.json());              // 解析 JSON 请求体
-LNN_app.use(LNN_express.static(LNN_path.join(__dirname, '..', 'frontend')));  // 托管前端静态资源
+LNN_app.use(LNN_express.static(LNN_path.join(__dirname, '..')));  // 托管项目根目录（HTML 在根目录，css/js/images 在 frontend/）
 
 /**
  * 功能：校验请求参数，用户名密码非空检查

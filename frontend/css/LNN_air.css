@@ -1,0 +1,332 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-04 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-空气质量页样式（青绿主题 AQI 仪表盘 1:1 还原）
+*/
+:root {
+    --LNN_bg: #f5f6fa;
+    --LNN_text: #22303e;
+    --LNN_sub: #8a97a5;
+    --LNN_blue: #2e7ce6;
+    --LNN_teal: #3fc4c4;
+    --LNN_teal_deep: #2eb4b8;
+    --LNN_shadow: 0 8px 24px rgba(40, 60, 90, .06);
+    --LNN_font: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: var(--LNN_font);
+    font-size: 14px;
+    background: #e9ebf0;
+    color: var(--LNN_text);
+}
+
+.LNN_app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--LNN_bg);
+    position: relative;
+    padding-bottom: 74px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .12);
+}
+
+.LNN_page { animation: LNN_fadein .38s cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes LNN_fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 青绿页头 */
+.LNN_air_head {
+    background: linear-gradient(180deg, #45c8c6 0%, #3abfbd 60%, #f5f6fa 100%);
+    padding-bottom: 18px;
+}
+
+.LNN_statusbar {
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px 0;
+    color: #fff;
+}
+
+.LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
+.LNN_st_4g { font-size: 10px; }
+
+.LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
+.LNN_st_signal i { width: 2.5px; background: #fff; border-radius: 1px; }
+.LNN_st_signal i:nth-child(1) { height: 4px; }
+.LNN_st_signal i:nth-child(2) { height: 7px; }
+.LNN_st_signal i:nth-child(3) { height: 10px; }
+.LNN_st_signal i:nth-child(4) { height: 13px; }
+
+.LNN_st_battery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: var(--LNN_teal_deep);
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+.LNN_air_nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 12px 16px 0;
+}
+
+.LNN_air_title { font-size: 17px; font-weight: 700; color: #fff; }
+
+.LNN_air_refresh {
+    position: absolute;
+    right: 14px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    transition: transform .5s;
+}
+.LNN_air_refresh:active { transform: rotate(360deg); }
+
+.LNN_svg { width: 18px; height: 18px; }
+
+.LNN_air_publish { text-align: right; font-size: 11px; color: rgba(255,255,255,.85); padding: 6px 16px 0; }
+
+/* ---------- AQI 仪表盘 ---------- */
+.LNN_gauge_wrap {
+    position: relative;
+    width: 250px;
+    height: 250px;
+    margin: 6px auto 0;
+}
+
+.LNN_gauge { width: 100%; height: 100%; display: block; }
+
+#LNN_gaugeArc {
+    transition: stroke-dasharray 1s cubic-bezier(.16, 1, .3, 1);
+}
+
+.LNN_gauge_tick {
+    position: absolute;
+    font-size: 10px;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, .92);
+    text-align: center;
+}
+
+.LNN_gauge_center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.LNN_gauge_label { font-size: 13px; opacity: .95; }
+
+.LNN_gauge_value { font-size: 64px; font-weight: 800; line-height: 1.05; }
+
+.LNN_gauge_level { font-size: 18px; font-weight: 700; }
+
+.LNN_air_slogan {
+    text-align: center;
+    font-size: 15px;
+    color: #fff;
+    padding: 16px 20px 4px;
+}
+
+/* ---------- 白色卡片通用 ---------- */
+.LNN_main { padding-bottom: 4px; }
+
+.LNN_air_card {
+    background: #fff;
+    margin: 12px 12px 0;
+    border-radius: 16px;
+    box-shadow: var(--LNN_shadow);
+    padding: 6px 14px;
+}
+
+/* 污染物六宫格 */
+.LNN_poll_grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 8px;
+    padding: 8px 0;
+}
+
+.LNN_poll_item {
+    text-align: center;
+    padding: 9px 0 11px;
+}
+
+.LNN_poll_name { font-size: 14px; font-weight: 700; color: #22334a; }
+.LNN_poll_name i { font-style: normal; font-size: 9px; vertical-align: super; }
+
+.LNN_poll_sub { font-size: 10px; color: var(--LNN_sub); margin-top: 2px; }
+
+.LNN_poll_val { font-size: 19px; font-weight: 800; color: #3a7af0; margin-top: 4px; }
+.LNN_poll_val.LNN_val_green { color: #2aa15a; }
+
+/* 建议列表 */
+.LNN_tip_row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 2px;
+}
+
+.LNN_tip_icon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4a90e2, #3a7af0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.LNN_tip_icon svg { width: 17px; height: 17px; }
+
+.LNN_tip_row p { flex: 1; font-size: 14px; color: #22303e; }
+
+/* 城市排名 */
+.LNN_rank_card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+}
+
+.LNN_rank_icon { flex: none; display: flex; }
+.LNN_rank_icon svg { width: 22px; height: 22px; }
+
+.LNN_rank_text { flex: 1; font-size: 14px; color: #22303e; }
+
+.LNN_rank_more { font-size: 12px; color: var(--LNN_sub); }
+
+/* 15日预报 */
+.LNN_air_forecast { margin: 16px 12px 8px; }
+
+.LNN_fore_title { font-size: 17px; font-weight: 800; color: var(--LNN_text); margin-bottom: 10px; }
+
+.LNN_fore_card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--LNN_shadow);
+    padding: 12px 8px;
+}
+
+.LNN_fore_strip {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+}
+.LNN_fore_strip::-webkit-scrollbar { display: none; }
+
+.LNN_fore_item {
+    flex: 0 0 56px;
+    text-align: center;
+    padding: 6px 0;
+}
+
+.LNN_fore_day { font-size: 12px; color: var(--LNN_sub); }
+.LNN_fore_bar {
+    width: 34px;
+    height: 7px;
+    border-radius: 4px;
+    margin: 8px auto;
+    position: relative;
+    background: #e8eef4;
+}
+.LNN_fore_bar i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #57c2f0, #3a7af0);
+}
+.LNN_fore_aqi { font-size: 12.5px; font-weight: 700; color: #2b3c4e; }
+
+/* 底部导航 */
+.LNN_tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 62px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #eef0f4;
+    z-index: 50;
+    padding: 0 8px;
+}
+
+.LNN_tab_item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    color: #1a1a1a;
+    padding: 8px 0;
+    border-radius: 18px;
+    transition: background .25s, color .25s;
+}
+
+.LNN_tab_item span { line-height: 1; }
+
+.LNN_tab_item.LNN_tab_on {
+    flex: 0 0 88px;
+    flex-direction: row;
+    gap: 6px;
+    color: #fff;
+    background: var(--LNN_blue);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(46, 124, 230, .35);
+}
+
+.LNN_nav_icon { width: 18px; height: 18px; }
+
+.LNN_tab_item:not(.LNN_tab_on):active { color: var(--LNN_blue); }
+
+/* Toast */
+.LNN_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 110px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(20, 28, 38, .82);
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 999;
+    max-width: 80%;
+    text-align: center;
+}
+
+.LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }
