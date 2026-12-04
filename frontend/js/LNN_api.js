@@ -17,6 +17,11 @@ var LNN_CONFIG = {
  * @param {string} LNN_query 查询串，如 ?select=*&city_id=eq.1&order=forecast_date.asc
  */
 function LNN_apiGet(LNN_table, LNN_query) {
+    // anon key 未配置时直接返回失败，由页面回退本地模拟数据，避免控制台刷错误日志
+    if (!LNN_CONFIG.SUPABASE_ANON_KEY || LNN_CONFIG.SUPABASE_ANON_KEY === 'YOUR_LNN_ANON_KEY') {
+        console.log('[LNN_api] 尚未配置 Supabase anon key，接口 ' + LNN_table + ' 使用本地模拟数据');
+        return Promise.resolve({ code: 1, msg: '未配置 anon key', data: null });
+    }
     var LNN_url = LNN_CONFIG.SUPABASE_URL + '/rest/v1/' + LNN_table + (LNN_query || '?select=*');
     return fetch(LNN_url, {
         method: 'GET',

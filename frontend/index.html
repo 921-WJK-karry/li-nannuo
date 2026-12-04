@@ -1,93 +1,132 @@
 <!--
   姓名：李南诺 | 学号：24002120324
   时间：2026-12-04 | 大模型：GLM-5.3-Flash
-  功能名称：准点天气-首页（一级页面）
+  功能名称：准点天气-首页（一级页面：导航、轮播、推荐列表、页脚）
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="format-detection" content="telephone=no">
-    <title>准点天气 - 首页</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-首页 24002120324 李南诺</title>
     <link rel="stylesheet" href="css/LNN_index.css">
 </head>
 <body>
-    <!-- 页头：状态栏 + 定位栏 -->
-    <header class="LNN_header">
-        <div class="LNN_statusbar">
-            <span class="LNN_status_time" id="LNN_statusTime">1:59</span>
-            <span class="LNN_status_icons">🔔 📶 4G
-                <span class="LNN_battery"><i class="LNN_battery_fill"></i>100</span>
+<div class="LNN_app">
+
+    <!-- 顶部天空氛围区：状态栏 + 定位 + 今天/明天卡片 + 提醒条 -->
+    <div class="LNN_hero_wrap">
+        <header class="LNN_statusbar">
+            <span class="LNN_status_time">1:59</span>
+            <span class="LNN_status_icons">
+                <b class="LNN_st_4g">4G</b>
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
             </span>
-        </div>
+        </header>
+
         <div class="LNN_locbar">
             <button class="LNN_loc_add" id="LNN_btnAdd" aria-label="添加城市">＋</button>
-            <span class="LNN_loc_text" id="LNN_locText">旅顺口区 大连东软信息学院(博川校区)</span>
+            <span class="LNN_loc_text">旅顺口区 大连东软信息学院(博川校区)</span>
             <span class="LNN_loc_pin">📍</span>
-            <button class="LNN_loc_btn" id="LNN_btnSound" aria-label="语音开关">🔊</button>
-            <button class="LNN_loc_btn" id="LNN_btnRefresh" aria-label="刷新">⟳</button>
+            <button class="LNN_loc_sound" id="LNN_btnSound" aria-label="语音开关">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M4 9v6h4l6 5V4L8 9H4z" fill="#fff"/><path d="M17 8.5a5 5 0 0 1 0 7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            </button>
+            <button class="LNN_loc_refresh" id="LNN_btnRefresh" aria-label="刷新">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="#33547e" stroke-width="2" stroke-linecap="round"/><path d="M18 2.5v4.2h-4.2" fill="none" stroke="#33547e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
         </div>
-    </header>
-
-    <!-- 主体 -->
-    <main class="LNN_main" id="LNN_mainScroll">
 
         <!-- 今天卡片 -->
-        <section class="LNN_card LNN_today" id="LNN_todayCard">
-            <div class="LNN_today_icon" id="LNN_todayIcon">🌤️</div>
-            <div class="LNN_today_info">
-                <span class="LNN_badge_today">今天</span>
-                <p class="LNN_today_temp">
-                    <strong id="LNN_todayRange">0~9°</strong>
-                    <sup class="LNN_today_cur">当前<b id="LNN_todayCur">9°</b></sup>
+        <section class="LNN_city_row">
+            <img class="LNN_hero_icon" src="images/cloudy.svg" alt="多云转小雨">
+            <div class="LNN_city_info">
+                <div><span class="LNN_badge">今天</span></div>
+                <p class="LNN_city_temp">
+                    <b>0~9°</b>
+                    <sup class="LNN_city_cur">当前9°</sup>
                 </p>
-                <p class="LNN_today_desc" id="LNN_todayDesc">多云转小雨</p>
-                <p class="LNN_today_tags">
-                    <span class="LNN_tag LNN_tag_aqi" id="LNN_tagAqi">空气良 80</span>
-                    <span class="LNN_tag LNN_tag_warn" id="LNN_tagWarn">大风预警</span>
-                </p>
+                <p class="LNN_city_desc">多云转小雨</p>
+                <div class="LNN_tag_col">
+                    <span class="LNN_tag LNN_tag_aqi">空气良 80</span>
+                    <span class="LNN_tag LNN_tag_warn">大风预警</span>
+                </div>
             </div>
         </section>
 
         <!-- 明天卡片 -->
-        <section class="LNN_card LNN_tomorrow">
-            <div class="LNN_tomorrow_icon">🌧️</div>
-            <div class="LNN_tomorrow_info">
-                <span class="LNN_badge_today">明天</span>
-                <p class="LNN_today_temp"><strong id="LNN_tomRange">2~7°</strong></p>
-                <p class="LNN_today_desc" id="LNN_tomDesc">中雨转阴</p>
+        <section class="LNN_city_row LNN_city_tom">
+            <img class="LNN_hero_icon" src="images/rain.svg" alt="中雨转阴">
+            <div class="LNN_city_info">
+                <div><span class="LNN_badge">明天</span></div>
+                <p class="LNN_city_temp"><b>2~7°</b></p>
+                <p class="LNN_city_desc">中雨转阴</p>
             </div>
         </section>
 
         <!-- 提醒条 -->
-        <div class="LNN_alertbar" id="LNN_alertBar">
-            <span class="LNN_alert_bell">🔔</span>
-            <span class="LNN_alert_text" id="LNN_alertText">今天晚上19点有小雨</span>
+        <div class="LNN_notice" id="LNN_alertBar">
+            <svg class="LNN_notice_bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-1.8 3h15.6L18 13V9a6 6 0 0 0-6-6z" fill="none" stroke="#3a4a5a" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" fill="none" stroke="#3a4a5a" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>今天晚上19点有小雨</span>
         </div>
+    </div>
 
-        <!-- 逐小时预报 -->
-        <section class="LNN_hourly" id="LNN_hourlyBox">
-            <div class="LNN_hourly_scroll" id="LNN_hourlyScroll">
-                <!-- JS 数据驱动渲染 -->
+    <main class="LNN_main" id="LNN_mainScroll">
+
+        <!-- 轮播图：天气贴士（JS效果：自动轮播 + 圆点 + 触摸滑动） -->
+        <section class="LNN_card LNN_page">
+            <div class="LNN_carousel" id="LNN_carousel">
+                <div class="LNN_car_track" id="LNN_carTrack">
+                    <div class="LNN_car_slide LNN_car_blue">
+                        <b>大风蓝色预警生效中</b>
+                        <span>今天夜间偏北风较大，阵风7级，外出注意防风保暖</span>
+                    </div>
+                    <div class="LNN_car_slide LNN_car_teal">
+                        <b>空气质良，适合开窗通风</b>
+                        <span>空气质量指数 80，敏感人群可正常户外活动</span>
+                    </div>
+                    <div class="LNN_car_slide LNN_car_orange">
+                        <b>明天中雨，记得带伞</b>
+                        <span>气温 2~7℃，降温幅度较大，及时添衣</span>
+                    </div>
+                </div>
+                <div class="LNN_car_dots" id="LNN_carDots">
+                    <i class="LNN_car_on"></i><i></i><i></i>
+                </div>
             </div>
         </section>
 
+        <!-- 逐小时预报 -->
+        <section class="LNN_card LNN_page">
+            <div class="LNN_row_head">
+                <h2 class="LNN_card_title">逐小时预报</h2>
+                <span class="LNN_more" id="LNN_hourMore">详情 ›</span>
+            </div>
+            <div class="LNN_hourly" id="LNN_hourlyScroll"></div>
+        </section>
+
         <!-- 15日天气 -->
-        <section class="LNN_daily">
-            <div class="LNN_daily_head">
-                <h2 class="LNN_daily_title">15日天气</h2>
+        <section class="LNN_card LNN_page">
+            <div class="LNN_row_head">
+                <h2 class="LNN_card_title">15日天气</h2>
                 <div class="LNN_daily_tabs" id="LNN_dailyTabs">
                     <button class="LNN_tab_link" data-view="trend">趋势</button>
                     <button class="LNN_tab_btn LNN_tab_active" data-view="list">列表</button>
                 </div>
             </div>
-            <ul class="LNN_daily_list" id="LNN_dailyList">
-                <!-- JS 数据驱动渲染 -->
-            </ul>
+            <ul class="LNN_daily_list" id="LNN_dailyList"></ul>
             <div class="LNN_daily_trend" id="LNN_trendBox">
                 <canvas id="LNN_trendCanvas" width="340" height="140"></canvas>
             </div>
+        </section>
+
+        <!-- 推荐列表：热门城市天气（栏目入口 list.html） -->
+        <section class="LNN_card LNN_page">
+            <div class="LNN_row_head">
+                <h2 class="LNN_card_title">热门城市推荐</h2>
+                <a class="LNN_more" href="list.html">全部城市 ›</a>
+            </div>
+            <div class="LNN_hot_list" id="LNN_hotList"></div>
         </section>
 
         <p class="LNN_pagefoot">准点天气 · 让每一次出行都准点<br>
@@ -95,23 +134,31 @@
         </p>
     </main>
 
-    <!-- 页脚：底部导航 -->
-    <footer class="LNN_tabbar">
+    <!-- 页脚：底部导航（4个一级入口，SVG 图标） -->
+    <nav class="LNN_tabbar">
         <a class="LNN_tab_item LNN_tab_on" href="index.html" data-page="home">
-            <span class="LNN_tab_icon">🏠</span><span>首页</span>
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
+            <span>首页</span>
         </a>
         <a class="LNN_tab_item" href="calendar.html" data-page="calendar">
-            <span class="LNN_tab_icon">📅</span><span>万年历</span>
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            <span>万年历</span>
         </a>
         <a class="LNN_tab_item" href="air.html" data-page="air">
-            <span class="LNN_tab_icon">🌫️</span><span>空气质量</span>
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h11a3 3 0 1 0-3-3"/><path d="M4 13h15a3 3 0 1 1-3 3"/><path d="M4 18h7"/></svg>
+            <span>空气质量</span>
         </a>
         <a class="LNN_tab_item" href="setting.html" data-page="setting">
-            <span class="LNN_tab_icon">⚙️</span><span>设置</span>
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+            <span>设置</span>
         </a>
-    </footer>
+    </nav>
 
-    <script src="js/LNN_api.js"></script>
-    <script src="js/LNN_index.js"></script>
+    <!-- 全局轻提示 -->
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="js/LNN_api.js"></script>
+<script src="js/LNN_index.js"></script>
 </body>
 </html>

@@ -1,27 +1,116 @@
 /*
  姓名：李南诺 | 学号：24002120324
  时间：2026-12-04 | 大模型：GLM-5.3-Flash
- 功能：准点天气-首页脚本（数据驱动渲染、选项卡、Canvas 趋势图、本地存储）
+ 功能：准点天气-首页脚本（轮播图、数据驱动渲染、推荐列表、选项卡、Canvas 趋势图、本地存储）
 */
 
-// LNN 本地备用模拟数据（接口异常时兜底，正式数据来自 Supabase）
+// LNN 本地备用模拟数据（接口异常时兜底；icon 对应 images/ 下本地 SVG 文件名）
 var LNN_MOCK = {
     hourly: [
-        { hour_label: '12:00', weather_text: '多云', temp: 9, icon: '⛅', is_now: false },
-        { hour_label: '现在', weather_text: '多云', temp: 9, icon: '🌤️', is_now: true },
-        { hour_label: '14:00', weather_text: '阴', temp: 9, icon: '☁️', is_now: false },
-        { hour_label: '15:00', weather_text: '多云', temp: 9, icon: '⛅', is_now: false },
-        { hour_label: '16:00', weather_text: '阴', temp: 8, icon: '☁️', is_now: false },
-        { hour_label: '16:32', weather_text: '日落', temp: 8, icon: '🌅', is_now: false }
+        { hour_label: '12:00', weather_text: '多云', temp: 9, icon: 'cloudy', is_now: false, past: true },
+        { hour_label: '现在', weather_text: '多云', temp: 9, icon: 'cloudy', is_now: true, past: false },
+        { hour_label: '14:00', weather_text: '阴', temp: 9, icon: 'cloud', is_now: false, past: false },
+        { hour_label: '15:00', weather_text: '多云', temp: 9, icon: 'cloudy', is_now: false, past: false },
+        { hour_label: '16:00', weather_text: '阴', temp: 8, icon: 'cloud', is_now: false, past: false },
+        { hour_label: '16:32', weather_text: '日落', temp: 8, icon: 'sunset', is_now: false, past: false }
     ],
     daily: [
-        { week_label: '昨天', date_label: '12/03', icon: '☀️', weather: '晴', temp: '-6~8°' },
-        { week_label: '今天', date_label: '12/04', icon: '🌤️', weather: '多云转小雨', temp: '0~9°' },
-        { week_label: '明天', date_label: '12/05', icon: '🌧️', weather: '中雨转阴', temp: '2~7°' },
-        { week_label: '周日', date_label: '12/06', icon: '☁️', weather: '阴转小雪', temp: '0~2°' },
-        { week_label: '周一', date_label: '12/07', icon: '🌨️', weather: '小雪转阴', temp: '-3~0°' }
+        { week_label: '昨天', date_label: '12/03', icon: 'sun', weather: '晴', temp: '-6~8°', gray: true },
+        { week_label: '今天', date_label: '12/04', icon: 'cloudy', weather: '多云转小雨', temp: '0~9°', gray: false },
+        { week_label: '明天', date_label: '12/05', icon: 'rain', weather: '中雨转阴', temp: '2~7°', gray: false },
+        { week_label: '周日', date_label: '12/06', icon: 'cloud', weather: '阴转小雪', temp: '0~2°', gray: false },
+        { week_label: '周一', date_label: '12/07', icon: 'snow', weather: '小雪转阴', temp: '-3~0°', gray: false }
+    ],
+    hot: [
+        { city: '北京', icon: 'sun', weather: '晴', temp: '-2~6°' },
+        { city: '上海', icon: 'cloudy', weather: '多云', temp: '6~13°' },
+        { city: '广州', icon: 'rain', weather: '小雨', temp: '15~22°' },
+        { city: '成都', icon: 'cloud', weather: '阴', temp: '8~14°' },
+        { city: '杭州', icon: 'cloudy', weather: '多云', temp: '7~14°' },
+        { city: '西安', icon: 'snow', weather: '小雪', temp: '-1~5°' }
     ]
 };
+
+// LNN 数据库 emoji 图标 → 本地 SVG 图片名 映射表
+var LNN_iconMap = {
+    '☀️': 'sun', '🌤️': 'cloudy', '⛅': 'cloudy', '🌥️': 'cloudy',
+    '☁️': 'cloud', '🌧️': 'rain', '🌦️': 'rain', '💧': 'rain',
+    '🌨️': 'snow', '❄️': 'snow', '🌩️': 'rain', '🌅': 'sunset', '🌇': 'sunset', '🌙': 'moon'
+};
+
+/**
+ * 功能：根据图标 key 生成本地 SVG 图片标签（images/ 目录，无外部资源）
+ */
+function LNN_wIcon(LNN_key) {
+    return '<img src="images/' + LNN_key + '.svg" alt="天气图标">';
+}
+
+/**
+ * 功能：数据库返回的 emoji 图标转本地图片名，未知图标回退"多云"
+ */
+function LNN_mapIcon(LNN_emoji) {
+    return LNN_iconMap[LNN_emoji] || 'cloudy';
+}
+
+/**
+ * 功能：全局轻提示 toast，2 秒后自动消失
+ */
+function LNN_toast(LNN_msg) {
+    var LNN_el = document.getElementById('LNN_toast');
+    LNN_el.textContent = LNN_msg;
+    LNN_el.classList.add('LNN_show');
+    clearTimeout(LNN_el.LNN_timer);
+    LNN_el.LNN_timer = setTimeout(function () {
+        LNN_el.classList.remove('LNN_show');
+    }, 2000);
+}
+
+/**
+ * 功能：初始化轮播图（自动播放 + 圆点切换 + 触摸滑动），JS 交互效果之一
+ */
+function LNN_initCarousel() {
+    var LNN_track = document.getElementById('LNN_carTrack');
+    var LNN_dots = document.getElementById('LNN_carDots').querySelectorAll('i');
+    var LNN_total = LNN_track.children.length;
+    var LNN_idx = 0;
+    var LNN_timer = null;
+
+    /** 功能：切换到第 n 张轮播 */
+    function LNN_go(LNN_n) {
+        LNN_idx = (LNN_n + LNN_total) % LNN_total;
+        LNN_track.style.transform = 'translateX(-' + (LNN_idx * 100) + '%)';
+        Array.prototype.forEach.call(LNN_dots, function (LNN_d, LNN_i) {
+            LNN_d.classList.toggle('LNN_car_on', LNN_i === LNN_idx);
+        });
+    }
+
+    /** 功能：启动自动播放定时器 */
+    function LNN_play() {
+        LNN_timer = setInterval(function () { LNN_go(LNN_idx + 1); }, 3000);
+    }
+
+    LNN_dots.forEach(function (LNN_d, LNN_i) {
+        LNN_d.addEventListener('click', function () {
+            clearInterval(LNN_timer);
+            LNN_go(LNN_i);
+            LNN_play();
+        });
+    });
+
+    // 触摸滑动切换
+    var LNN_startX = 0;
+    LNN_track.addEventListener('touchstart', function (LNN_e) {
+        clearInterval(LNN_timer);
+        LNN_startX = LNN_e.touches[0].clientX;
+    }, { passive: true });
+    LNN_track.addEventListener('touchend', function (LNN_e) {
+        var LNN_delta = LNN_e.changedTouches[0].clientX - LNN_startX;
+        if (Math.abs(LNN_delta) > 40) { LNN_go(LNN_idx + (LNN_delta < 0 ? 1 : -1)); }
+        LNN_play();
+    }, { passive: true });
+
+    LNN_play();
+}
 
 /**
  * 功能：渲染首页逐小时预报横条
@@ -30,11 +119,14 @@ function LNN_renderHourly(LNN_list) {
     var LNN_box = document.getElementById('LNN_hourlyScroll');
     var LNN_html = '';
     LNN_list.forEach(function (LNN_item) {
-        var LNN_cls = LNN_item.is_now ? ' LNN_hour_now' : '';
-        LNN_html += '<div class="LNN_hour_item' + LNN_cls + '">' +
-            '<p>' + LNN_item.hour_label + '</p>' +
+        var LNN_cls = 'LNN_hour_item';
+        if (LNN_item.is_now) { LNN_cls += ' LNN_hour_now'; }
+        if (LNN_item.past) { LNN_cls += ' LNN_hour_past'; }
+        var LNN_icon = String(LNN_item.icon).indexOf('️') > -1 ? LNN_mapIcon(LNN_item.icon) : LNN_item.icon;
+        LNN_html += '<div class="' + LNN_cls + '">' +
+            '<p class="LNN_hour_time">' + LNN_item.hour_label + '</p>' +
             '<p class="LNN_hour_desc">' + LNN_item.weather_text + '</p>' +
-            '<p class="LNN_hour_ico">' + (LNN_item.icon || '⛅') + '</p>' +
+            '<p class="LNN_hour_ico">' + LNN_wIcon(LNN_icon) + '</p>' +
             '<p class="LNN_hour_temp">' + LNN_item.temp + '°</p>' +
             '</div>';
     });
@@ -42,26 +134,57 @@ function LNN_renderHourly(LNN_list) {
 }
 
 /**
- * 功能：渲染 15 日天气列表行
+ * 功能：渲染 15 日天气列表行（昨天整行置灰、今天高亮、明天红色）
  */
 function LNN_renderDaily(LNN_list) {
     var LNN_box = document.getElementById('LNN_dailyList');
     var LNN_html = '';
     LNN_list.forEach(function (LNN_item) {
         var LNN_labelCls = 'LNN_row_label';
-        if (LNN_item.week_label === '昨天') { LNN_labelCls += ' LNN_lb_gray'; }
-        if (LNN_item.week_label === '明天' || LNN_item.week_label === '今天') { LNN_labelCls += ' LNN_lb_red'; }
-        if (LNN_item.week_label === '今天') { LNN_labelCls = 'LNN_row_label'; }
-        var LNN_rowCls = LNN_item.week_label === '今天' ? ' LNN_row_today' : '';
-        LNN_html += '<li class="LNN_daily_row' + LNN_rowCls + '">' +
+        var LNN_rowCls = 'LNN_daily_row';
+        var LNN_gray = !!LNN_item.gray;
+
+        if (LNN_item.week_label === '昨天') { LNN_labelCls += ' LNN_lb_gray'; LNN_gray = true; }
+        if (LNN_item.week_label === '明天') { LNN_labelCls += ' LNN_lb_red'; }
+        if (LNN_item.week_label === '今天') { LNN_rowCls += ' LNN_row_today'; }
+
+        var LNN_icon = String(LNN_item.icon).indexOf('️') > -1 ? LNN_mapIcon(LNN_item.icon) : LNN_item.icon;
+        var LNN_grayCls = LNN_gray ? ' LNN_wt_gray' : '';
+        var LNN_tmpCls = LNN_gray ? ' LNN_tmp_gray' : '';
+
+        LNN_html += '<li class="' + LNN_rowCls + '">' +
             '<span class="' + LNN_labelCls + '">' + LNN_item.week_label + '</span>' +
             '<span class="LNN_row_date">' + LNN_item.date_label + '</span>' +
-            '<span class="LNN_row_wicon">' + (LNN_item.icon || '⛅') + '</span>' +
-            '<span class="LNN_row_wtext">' + LNN_item.weather + '</span>' +
-            '<span class="LNN_row_temp">' + LNN_item.temp + '</span>' +
+            '<span class="LNN_row_wicon">' + LNN_wIcon(LNN_icon) + '</span>' +
+            '<span class="LNN_row_wtext' + LNN_grayCls + '">' + LNN_item.weather + '</span>' +
+            '<span class="LNN_row_temp' + LNN_tmpCls + '">' + LNN_item.temp + '</span>' +
             '</li>';
     });
     LNN_box.innerHTML = LNN_html;
+}
+
+/**
+ * 功能：渲染热门城市推荐列表（推荐列表，入口 list.html）
+ */
+function LNN_renderHot(LNN_list) {
+    var LNN_box = document.getElementById('LNN_hotList');
+    var LNN_html = '';
+    LNN_list.forEach(function (LNN_item) {
+        LNN_html += '<a class="LNN_hot_card" href="list.html" data-city="' + LNN_item.city + '">' +
+            '<span class="LNN_hot_city">' + LNN_item.city + '</span>' +
+            LNN_wIcon(String(LNN_item.icon).indexOf('️') > -1 ? LNN_mapIcon(LNN_item.icon) : LNN_item.icon) +
+            '<span class="LNN_hot_w">' + LNN_item.weather + '</span>' +
+            '<b class="LNN_hot_t">' + LNN_item.temp + '</b>' +
+            '</a>';
+    });
+    LNN_box.innerHTML = LNN_html;
+    LNN_box.addEventListener('click', function (LNN_e) {
+        var LNN_card = LNN_e.target.closest('.LNN_hot_card');
+        if (LNN_card) {
+            localStorage.setItem('LNN_cityId', LNN_card.getAttribute('data-city'));
+            console.log('[LNN_index] 切换城市：' + LNN_card.getAttribute('data-city'));
+        }
+    });
 }
 
 /**
@@ -72,28 +195,37 @@ function LNN_loadWeather() {
     LNN_apiGet('lnn_hourly_forecast', '?select=*&city_id=eq.' + LNN_cityId + '&order=id.asc')
         .then(function (LNN_res) {
             if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
-                LNN_renderHourly(LNN_res.data);
+                LNN_renderHourly(LNN_res.data.map(function (LNN_d, LNN_i) {
+                    return {
+                        hour_label: LNN_d.hour_label,
+                        weather_text: LNN_d.weather_text,
+                        temp: LNN_d.temp,
+                        icon: LNN_mapIcon(LNN_d.icon),
+                        is_now: LNN_d.is_now,
+                        past: LNN_i === 0
+                    };
+                }));
             } else {
-                console.error('[LNN_index] 逐小时接口无数据，使用本地模拟数据');
+                console.log('[LNN_index] 逐小时接口无数据，使用本地模拟数据');
                 LNN_renderHourly(LNN_MOCK.hourly);
             }
         });
     LNN_apiGet('lnn_daily_forecast', '?select=*&city_id=eq.' + LNN_cityId + '&order=forecast_date.asc')
         .then(function (LNN_res) {
             if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
-                var LNN_rows = LNN_res.data.map(function (LNN_d) {
+                LNN_renderDaily(LNN_res.data.map(function (LNN_d) {
                     var LNN_arr = (LNN_d.forecast_date || '').split('-');
                     return {
                         week_label: LNN_d.week_label,
                         date_label: LNN_arr.length === 3 ? LNN_arr[1] + '/' + LNN_arr[2] : '',
-                        icon: LNN_d.icon,
+                        icon: LNN_mapIcon(LNN_d.icon),
                         weather: LNN_d.day_text + '转' + LNN_d.night_text,
-                        temp: LNN_d.temp_low + '~' + LNN_d.temp_high + '°'
+                        temp: LNN_d.temp_low + '~' + LNN_d.temp_high + '°',
+                        gray: LNN_d.week_label === '昨天'
                     };
-                });
-                LNN_renderDaily(LNN_rows);
+                }));
             } else {
-                console.error('[LNN_index] 每日接口无数据，使用本地模拟数据');
+                console.log('[LNN_index] 每日接口无数据，使用本地模拟数据');
                 LNN_renderDaily(LNN_MOCK.daily);
             }
         });
@@ -141,8 +273,8 @@ function LNN_drawTrend() {
         LNN_hi.push({ x: LNN_stepX * (LNN_i + 1), y: 110 - (Number(LNN_m[2]) + 8) * 5 });
         LNN_lo.push({ x: LNN_stepX * (LNN_i + 1), y: 110 - (Number(LNN_m[1]) + 8) * 5 });
     });
-    LNN_line(LNN_hi, '#e64340');
-    LNN_line(LNN_lo, '#2f86f6');
+    LNN_line(LNN_hi, '#e0342c');
+    LNN_line(LNN_lo, '#2e7ce6');
     LNN_ctx.fillStyle = '#666';
     LNN_ctx.font = '11px sans-serif';
     LNN_days.forEach(function (LNN_d, LNN_i) {
@@ -169,13 +301,21 @@ function LNN_drawTrend() {
 }
 
 /**
- * 功能：初始化刷新按钮（旋转动画 + 重新拉取数据）、本地存储浏览位置
+ * 功能：初始化按钮交互（刷新、语音、添加城市）与滚动位置记忆
  */
 function LNN_initInteractions() {
-    var LNN_refresh = document.getElementById('LNN_btnRefresh');
-    LNN_refresh.addEventListener('click', function () {
+    document.getElementById('LNN_btnRefresh').addEventListener('click', function () {
         console.log('[LNN_index] 手动刷新天气数据');
         LNN_loadWeather();
+        LNN_toast('天气已更新');
+    });
+    document.getElementById('LNN_btnSound').addEventListener('click', function () {
+        LNN_toast('语音播报：今天多云转小雨，9℃');
+        console.log('[LNN_index] 语音播报触发');
+    });
+    document.getElementById('LNN_btnAdd').addEventListener('click', function () {
+        LNN_toast('城市列表页开发中');
+        console.log('[LNN_index] 添加城市入口点击');
     });
 
     // 滚动监听：记录阅读位置，下次进入恢复
@@ -192,7 +332,9 @@ function LNN_initInteractions() {
  */
 function LNN_initIndexPage() {
     console.log('[LNN_index] 准点天气首页初始化');
+    LNN_initCarousel();
     LNN_loadWeather();
+    LNN_renderHot(LNN_MOCK.hot);
     LNN_initTabs();
     LNN_initInteractions();
 }
