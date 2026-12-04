@@ -1,0 +1,117 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-首页（一级页面）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>准点天气 - 首页</title>
+    <link rel="stylesheet" href="css/LNN_index.css">
+</head>
+<body>
+    <!-- 页头：状态栏 + 定位栏 -->
+    <header class="LNN_header">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time" id="LNN_statusTime">1:59</span>
+            <span class="LNN_status_icons">🔔 📶 4G
+                <span class="LNN_battery"><i class="LNN_battery_fill"></i>100</span>
+            </span>
+        </div>
+        <div class="LNN_locbar">
+            <button class="LNN_loc_add" id="LNN_btnAdd" aria-label="添加城市">＋</button>
+            <span class="LNN_loc_text" id="LNN_locText">旅顺口区 大连东软信息学院(博川校区)</span>
+            <span class="LNN_loc_pin">📍</span>
+            <button class="LNN_loc_btn" id="LNN_btnSound" aria-label="语音开关">🔊</button>
+            <button class="LNN_loc_btn" id="LNN_btnRefresh" aria-label="刷新">⟳</button>
+        </div>
+    </header>
+
+    <!-- 主体 -->
+    <main class="LNN_main" id="LNN_mainScroll">
+
+        <!-- 今天卡片 -->
+        <section class="LNN_card LNN_today" id="LNN_todayCard">
+            <div class="LNN_today_icon" id="LNN_todayIcon">🌤️</div>
+            <div class="LNN_today_info">
+                <span class="LNN_badge_today">今天</span>
+                <p class="LNN_today_temp">
+                    <strong id="LNN_todayRange">0~9°</strong>
+                    <sup class="LNN_today_cur">当前<b id="LNN_todayCur">9°</b></sup>
+                </p>
+                <p class="LNN_today_desc" id="LNN_todayDesc">多云转小雨</p>
+                <p class="LNN_today_tags">
+                    <span class="LNN_tag LNN_tag_aqi" id="LNN_tagAqi">空气良 80</span>
+                    <span class="LNN_tag LNN_tag_warn" id="LNN_tagWarn">大风预警</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- 明天卡片 -->
+        <section class="LNN_card LNN_tomorrow">
+            <div class="LNN_tomorrow_icon">🌧️</div>
+            <div class="LNN_tomorrow_info">
+                <span class="LNN_badge_today">明天</span>
+                <p class="LNN_today_temp"><strong id="LNN_tomRange">2~7°</strong></p>
+                <p class="LNN_today_desc" id="LNN_tomDesc">中雨转阴</p>
+            </div>
+        </section>
+
+        <!-- 提醒条 -->
+        <div class="LNN_alertbar" id="LNN_alertBar">
+            <span class="LNN_alert_bell">🔔</span>
+            <span class="LNN_alert_text" id="LNN_alertText">今天晚上19点有小雨</span>
+        </div>
+
+        <!-- 逐小时预报 -->
+        <section class="LNN_hourly" id="LNN_hourlyBox">
+            <div class="LNN_hourly_scroll" id="LNN_hourlyScroll">
+                <!-- JS 数据驱动渲染 -->
+            </div>
+        </section>
+
+        <!-- 15日天气 -->
+        <section class="LNN_daily">
+            <div class="LNN_daily_head">
+                <h2 class="LNN_daily_title">15日天气</h2>
+                <div class="LNN_daily_tabs" id="LNN_dailyTabs">
+                    <button class="LNN_tab_link" data-view="trend">趋势</button>
+                    <button class="LNN_tab_btn LNN_tab_active" data-view="list">列表</button>
+                </div>
+            </div>
+            <ul class="LNN_daily_list" id="LNN_dailyList">
+                <!-- JS 数据驱动渲染 -->
+            </ul>
+            <div class="LNN_daily_trend" id="LNN_trendBox">
+                <canvas id="LNN_trendCanvas" width="340" height="140"></canvas>
+            </div>
+        </section>
+
+        <p class="LNN_pagefoot">准点天气 · 让每一次出行都准点<br>
+            <a class="LNN_footlink" href="database.html">数据库连接</a>
+        </p>
+    </main>
+
+    <!-- 页脚：底部导航 -->
+    <footer class="LNN_tabbar">
+        <a class="LNN_tab_item LNN_tab_on" href="index.html" data-page="home">
+            <span class="LNN_tab_icon">🏠</span><span>首页</span>
+        </a>
+        <a class="LNN_tab_item" href="calendar.html" data-page="calendar">
+            <span class="LNN_tab_icon">📅</span><span>万年历</span>
+        </a>
+        <a class="LNN_tab_item" href="air.html" data-page="air">
+            <span class="LNN_tab_icon">🌫️</span><span>空气质量</span>
+        </a>
+        <a class="LNN_tab_item" href="setting.html" data-page="setting">
+            <span class="LNN_tab_icon">⚙️</span><span>设置</span>
+        </a>
+    </footer>
+
+    <script src="js/LNN_api.js"></script>
+    <script src="js/LNN_index.js"></script>
+</body>
+</html>

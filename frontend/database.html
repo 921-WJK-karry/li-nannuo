@@ -1,0 +1,53 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-数据库连接页
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>准点天气 - 数据库连接</title>
+    <link rel="stylesheet" href="css/LNN_database.css">
+</head>
+<body>
+    <!-- 页头 -->
+    <header class="LNN_header">
+        <a class="LNN_back" href="index.html">‹ 返回</a>
+        <h1 class="LNN_page_title">数据库连接</h1>
+    </header>
+
+    <!-- 主体 -->
+    <main class="LNN_main">
+        <section class="LNN_db_card">
+            <p class="LNN_db_icon">🗄️</p>
+            <p class="LNN_db_tip">输入 MySQL 账号与密码进行连接测试</p>
+
+            <form class="LNN_db_form" id="LNN_dbForm" novalidate>
+                <label class="LNN_form_label" for="LNN_username">用户名</label>
+                <input class="LNN_form_input" type="text" id="LNN_username" name="username"
+                       value="root" placeholder="请输入 MySQL 用户名" autocomplete="username">
+
+                <label class="LNN_form_label" for="LNN_password">密码</label>
+                <input class="LNN_form_input" type="password" id="LNN_password" name="password"
+                       value="root" placeholder="请输入 MySQL 密码" autocomplete="current-password">
+
+                <p class="LNN_form_error" id="LNN_formError"></p>
+
+                <button class="LNN_submit_btn" type="submit" id="LNN_btnConnect">连 接 数 据 库</button>
+            </form>
+
+            <div class="LNN_result" id="LNN_result" hidden>
+                <p class="LNN_result_title" id="LNN_resultTitle"></p>
+                <p class="LNN_result_detail" id="LNN_resultDetail"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="LNN_pagefoot">准点天气 · 数据库连接测试</footer>
+
+    <script src="js/LNN_database.js"></script>
+</body>
+</html>

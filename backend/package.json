@@ -1,0 +1,14 @@
+{
+  "name": "lnn-weather-backend",
+  "version": "1.0.0",
+  "description": "准点天气后端服务（Node.js + Express + MySQL）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
+    "mysql2": "^3.26.1"
+  }
+}

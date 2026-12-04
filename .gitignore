@@ -1,0 +1,12 @@
+# 依赖目录
+node_modules/
+
+# 环境变量（数据库凭据，禁止提交）
+backend/.env
+
+# IDE 生成缓存
+.trae-html-share-packages/
+
+# 系统文件
+.DS_Store
+Thumbs.db

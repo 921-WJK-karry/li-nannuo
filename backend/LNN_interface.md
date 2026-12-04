@@ -1,0 +1,44 @@
+# LNN 接口记录（追加式，不覆盖）
+
+> 后端路径：B（BAAS 平台）— Supabase REST API
+> Base URL：`https://rmzobvrzphpduwrupcgz.supabase.co/rest/v1`
+> 请求头：`apikey: {anon key}`、`Authorization: Bearer {anon key}`
+> 统一响应：前端封装于 `frontend/js/LNN_api.js` 的 `LNN_apiGet()`，统一返回 `{ "code": 0, "msg": "提示信息", "data": [...] }`
+
+---
+
+## 记录 1（2026-12-04 | GLM-5.3-Flash）
+
+| # | 接口路径 | HTTP 方法 | 请求参数（示例） | 响应格式（JSON 示例） | 修改时间 |
+|---|----------|-----------|------------------|------------------------|----------|
+| 1 | `/rest/v1/lnn_hourly_forecast?city_id=eq.1&order=id.asc` | GET | `city_id=eq.1`（城市 id） | `[{"hour_label":"现在","weather_text":"多云","temp":9,"icon":"🌤️","is_now":true}]` | 2026-12-04 |
+| 2 | `/rest/v1/lnn_daily_forecast?city_id=eq.1&order=forecast_date.asc` | GET | `city_id=eq.1` | `[{"forecast_date":"2026-12-04","week_label":"今天","day_text":"多云","night_text":"小雨","temp_low":0,"temp_high":9,"icon":"🌤️"}]` | 2026-12-04 |
+| 3 | `/rest/v1/lnn_city?select=*&order=sort_order.asc` | GET | `select=*`；搜索：`name=like.*旅顺*` | `[{"name":"旅顺口区","province":"辽宁省","adcode":"210212","is_default":true}]` | 2026-12-04 |
+| 4 | `/rest/v1/lnn_air_quality?city_id=eq.1&order=record_date.desc` | GET | `city_id=eq.1` | `[{"aqi":55,"pm25":32,"pm10":61,"level_text":"良","record_date":"2026-12-04"}]` | 2026-12-04 |
+| 5 | `/rest/v1/lnn_calendar?order=solar_date.asc` | GET | `solar_date=gte.2026-12-04` | `[{"solar_date":"2026-12-04","lunar_text":"十月十五","weekday":"星期五","festival":"下元节","suit_text":"祭祀、祈福","avoid_text":"开市、嫁娶"}]` | 2026-12-04 |
+| 6 | `/rest/v1/lnn_weather_alert?city_id=eq.1&order=publish_time.desc` | GET | `city_id=eq.1` | `[{"title":"大风预警","content":"阵风7级","level":"蓝色","publish_time":"2026-12-04T08:30+08"}]` | 2026-12-04 |
+| 7 | `/rest/v1/lnn_user?username=eq.linannuo` | GET | `username=eq.linannuo` | `[{"nickname":"李南诺","avatar":"🌞","city_id":1}]`（密码校验走 service_role 接口） | 2026-12-04 |
+| 8 | `/rest/v1/lnn_favorite_city?user_id=eq.1&select=*,lnn_city(*)` | GET | `user_id=eq.1`（外联城市信息） | `[{"remark":"学校所在地","lnn_city":{"name":"旅顺口区"}}]` | 2026-12-04 |
+
+### 首页已调用接口
+
+- 接口 1（列表，逐小时预报）→ `LNN_loadWeather()` 渲染逐小时横条
+- 接口 2（列表，15日天气）→ 渲染 15 日列表 / Canvas 趋势图
+- 接口 3（列表+搜索，城市）→ 城市搜索页待开发
+- 当前 `SUPABASE_ANON_KEY` 未填，页面自动回退本地模拟数据并在控制台输出错误（符合 AGENTS.md 控制台输出要求）
+
+---
+
+## 记录 2（2026-12-04 | GLM-5.3-Flash）
+
+| # | 接口路径 | HTTP 方法 | 请求参数（示例） | 响应格式（JSON 示例） | 修改时间 |
+|---|----------|-----------|------------------|------------------------|----------|
+| 9 | `/api/lnn_database_connect` | POST | `{"username":"root","password":"root"}`（数据库连接页表单） | 成功：`{"code":0,"msg":"MySQL 连接成功","data":{"host":"127.0.0.1","user":"root","version":"8.0.30"}}`；失败：`{"code":2,"msg":"MySQL 连接失败：Access denied for user 'root'@'localhost' (using password: YES)","data":{"errCode":"ER_ACCESS_DENIED_ERROR"}}` | 2026-12-04 |
+
+### 说明
+
+- 后端服务：`backend/server.js`（Express，端口 8324，cors 全开，`express.static` 托管 frontend/）
+- 依赖：express / cors / mysql2（npm 镜像源 npmmirror 安装）
+- 数据库凭据缺省值取自 `backend/.env`（DB_USER/DB_PASSWORD/DB_HOST），页面提交的凭据优先
+- 对应页面：`frontend/database.html`（首页页脚有入口链接），已实测成功/错误/表单校验三条路径
+

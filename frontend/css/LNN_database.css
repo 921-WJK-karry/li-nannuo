@@ -1,0 +1,128 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-04 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-数据库连接页样式
+*/
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f2f3f5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 430px;
+    margin: 0 auto;
+}
+
+/* 页头 */
+.LNN_header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px;
+    background: #fff;
+    border-bottom: 1px solid #ececec;
+}
+
+.LNN_back {
+    font-size: 14px;
+    color: #2f86f6;
+    text-decoration: none;
+    transition: opacity .2s;
+}
+.LNN_back:active { opacity: .6; }
+
+.LNN_page_title { font-size: 17px; color: #111; font-weight: 700; }
+
+/* 主体 */
+.LNN_main { flex: 1; padding: 20px 14px; }
+
+.LNN_db_card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 26px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    text-align: center;
+}
+
+.LNN_db_icon { font-size: 56px; }
+
+.LNN_db_tip { margin-top: 10px; font-size: 14px; color: #888; }
+
+.LNN_db_form { margin-top: 20px; text-align: left; }
+
+.LNN_form_label { display: block; font-size: 13px; color: #666; margin: 14px 0 6px; }
+
+.LNN_form_input {
+    width: 100%;
+    font-size: 15px;
+    padding: 11px 14px;
+    border: 1px solid #dcdfe3;
+    border-radius: 12px;
+    outline: none;
+    background: #f7f8fa;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.LNN_form_input:focus {
+    border-color: #2f86f6;
+    box-shadow: 0 0 0 3px rgba(47,134,246,.12);
+    background: #fff;
+}
+
+.LNN_form_error {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #e64340;
+}
+
+.LNN_submit_btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: #2f86f6;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background .25s, transform .15s, opacity .25s;
+}
+
+.LNN_submit_btn:active { transform: scale(.97); }
+.LNN_submit_btn.LNN_btn_loading { opacity: .6; cursor: not-allowed; }
+
+/* 连接结果 */
+.LNN_result {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: left;
+    animation: LNN_pop .3s ease;
+}
+
+@keyframes LNN_pop {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.LNN_result.LNN_result_ok { background: #eaf8f1; border: 1px solid #26c0a8; }
+.LNN_result.LNN_result_fail { background: #fdeeee; border: 1px solid #e64340; }
+
+.LNN_result_title { font-weight: 700; }
+.LNN_result_ok .LNN_result_title { color: #1d9e7f; }
+.LNN_result_fail .LNN_result_title { color: #e64340; }
+
+.LNN_result_detail { margin-top: 6px; color: #666; word-break: break-all; }
+
+/* 页脚 */
+.LNN_pagefoot {
+    text-align: center;
+    font-size: 11px;
+    color: #c0c0c0;
+    padding: 16px 0 14px;
+}
