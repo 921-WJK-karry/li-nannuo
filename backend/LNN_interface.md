@@ -42,3 +42,50 @@
 - 数据库凭据缺省值取自 `backend/.env`（DB_USER/DB_PASSWORD/DB_HOST），页面提交的凭据优先
 - 对应页面：`frontend/database.html`（首页页脚有入口链接），已实测成功/错误/表单校验三条路径
 
+
+---
+
+## 2026-12-04 用户登录/注册接口（GLM-5.3-Flash）
+
+### 1. POST /api/lnn_user_login（用户登录）
+- 请求参数（JSON body）：
+
+```json
+{ "username": "zhangwei", "password": "123456" }
+```
+
+- 成功响应：
+
+```json
+{
+  "code": 0,
+  "msg": "登录成功",
+  "data": {
+    "token": "bbabeabe87c12bf7352cb32d48730ebac8742707acd1ee37e1ae61c00af5d409",
+    "user": { "id": 1, "username": "zhangwei", "nickname": "张伟" }
+  }
+}
+```
+
+- 失败响应（密码错误）：`{ "code": 2, "msg": "用户名或密码错误", "data": null }`
+- 失败响应（参数缺失）：`{ "code": 1, "msg": "用户名不能为空", "data": null }`
+- 说明：bcrypt.compare 校验密码；成功签发 64 位 hex token，前端存 localStorage（记住我）/ sessionStorage 实现登录态保持
+- 修改时间：2026-12-04
+
+### 2. POST /api/lnn_user_register（用户注册）
+- 请求参数（JSON body）：
+
+```json
+{ "username": "testuser1", "password": "abc12345", "nickname": "测试用户", "phone": "13900001111", "email": "test@example.com" }
+```
+
+- 成功响应：
+
+```json
+{ "code": 0, "msg": "注册成功", "data": { "id": 9, "username": "testuser1" } }
+```
+
+- 失败响应（用户名重复）：`{ "code": 2, "msg": "用户名已被注册", "data": null }`
+- 失败响应（密码过弱）：`{ "code": 1, "msg": "密码须为 6~20 位且同时包含字母和数字", "data": null }`
+- 说明：密码经 bcrypt.hash(saltRounds=10) 加密后存入 lnn_user.LNN_password，不存明文
+- 修改时间：2026-12-04

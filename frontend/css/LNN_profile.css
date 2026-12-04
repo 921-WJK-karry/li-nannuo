@@ -1,0 +1,301 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-04 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-个人中心样式（用户信息卡 + 收藏城市网格 + 设置入口行）
+*/
+:root {
+    --LNN_bg: #f5f6fa;
+    --LNN_card: #fff;
+    --LNN_text: #22303e;
+    --LNN_sub: #8a97a5;
+    --LNN_blue: #2e7ce6;
+    --LNN_red: #e0342c;
+    --LNN_shadow: 0 8px 24px rgba(40, 60, 90, .06);
+    --LNN_font: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: var(--LNN_font);
+    font-size: 14px;
+    background: #e9ebf0;
+    color: var(--LNN_text);
+}
+
+.LNN_app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--LNN_bg);
+    position: relative;
+    padding-bottom: 24px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .12);
+}
+
+.LNN_page { animation: LNN_fadein .38s cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes LNN_fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 页头：蓝色渐变用户卡 + 氛围光斑 */
+.LNN_profile_head {
+    background: linear-gradient(180deg, #3d7fd6 0%, #4a90e2 45%, #6db3f2 100%);
+    padding-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.LNN_profile_head::before {
+    content: '';
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .09);
+    top: -70px;
+    right: -50px;
+}
+
+.LNN_profile_head::after {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .07);
+    bottom: -30px;
+    left: -30px;
+}
+
+.LNN_statusbar {
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px 0;
+    color: #fff;
+}
+
+.LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
+
+.LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
+.LNN_st_signal i { width: 2.5px; background: #fff; border-radius: 1px; }
+.LNN_st_signal i:nth-child(1) { height: 4px; }
+.LNN_st_signal i:nth-child(2) { height: 7px; }
+.LNN_st_signal i:nth-child(3) { height: 10px; }
+.LNN_st_signal i:nth-child(4) { height: 13px; }
+
+.LNN_st_battery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: var(--LNN_blue);
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+.LNN_user_box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 28px 18px 0;
+    position: relative;
+    z-index: 1;
+}
+
+.LNN_avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .25);
+    border: 2.5px solid rgba(255, 255, 255, .8);
+    box-shadow: 0 6px 16px rgba(30, 80, 150, .3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+}
+
+.LNN_avatar_gray { background: rgba(255, 255, 255, .15); }
+
+.LNN_user_info { flex: 1; min-width: 0; }
+
+.LNN_user_nick { font-size: 19px; font-weight: 800; color: #fff; }
+
+.LNN_user_name { font-size: 12.5px; color: rgba(255, 255, 255, .8); margin-top: 5px; }
+
+.LNN_logout_btn {
+    border: 1px solid rgba(255, 255, 255, .75);
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    font-size: 12px;
+    border-radius: 15px;
+    padding: 6px 12px;
+    transition: transform .15s, background .2s;
+}
+
+.LNN_logout_btn:active { transform: scale(.92); background: rgba(224, 52, 44, .35); }
+
+.LNN_login_now {
+    border: none;
+    background: #fff;
+    color: var(--LNN_blue);
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 15px;
+    padding: 7px 14px;
+}
+
+/* 主体 */
+.LNN_main { padding-bottom: 4px; }
+
+.LNN_sec_title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #111;
+    padding: 18px 16px 10px;
+}
+
+.LNN_white_card {
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    margin: 0 12px;
+    box-shadow: 0 6px 18px rgba(40, 60, 90, .07);
+    padding: 14px;
+}
+
+/* 收藏网格 */
+.LNN_fav_grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.LNN_fav_item {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9fd 100%);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(40, 60, 90, .06);
+    padding: 12px 4px 10px;
+    text-align: center;
+    transition: transform .18s, box-shadow .25s;
+    animation: LNN_fadein .3s ease both;
+}
+
+.LNN_fav_item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(74, 144, 226, .14);
+}
+
+.LNN_fav_item:active { transform: scale(.94); }
+
+.LNN_fav_del {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(224, 52, 44, .12);
+    color: var(--LNN_red);
+    font-size: 11px;
+    line-height: 15px;
+    padding: 0;
+    cursor: pointer;
+}
+
+.LNN_fav_city { font-size: 13px; font-weight: 700; color: #2b3c4e; }
+
+.LNN_fav_item img { width: 26px; height: 26px; margin-top: 6px; }
+
+.LNN_fav_t { font-size: 13px; font-weight: 800; color: #2b3c4e; margin-top: 3px; }
+
+.LNN_fav_w { font-size: 11px; color: #42586e; margin-top: 1px; }
+
+.LNN_fav_empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 13px;
+    color: var(--LNN_sub);
+    padding: 18px 0;
+}
+
+.LNN_fav_add {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--LNN_blue);
+    background: #eef4fc;
+    border-radius: 12px;
+    padding: 11px 0;
+    transition: transform .15s;
+}
+
+.LNN_fav_add:active { transform: scale(.97); }
+
+/* 设置行 */
+.LNN_set_row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 2px;
+    border-bottom: 1px solid #f2f4f8;
+    transition: opacity .2s;
+}
+
+.LNN_set_row:last-child { border-bottom: none; }
+.LNN_set_row:active { opacity: .6; }
+
+.LNN_row_icon {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    background: rgba(74, 144, 226, .09);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.LNN_row_icon svg { width: 22px; height: 22px; }
+
+.LNN_row_name { flex: 1; font-size: 15px; color: #1a2b3c; }
+
+.LNN_arrow { font-size: 16px; color: #c0c6ce; }
+
+.LNN_pagefoot { text-align: center; font-size: 11px; color: #c0c0c0; padding: 16px 0; }
+
+/* Toast */
+.LNN_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 40px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(20, 28, 38, .82);
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 999;
+    max-width: 80%;
+    text-align: center;
+}
+
+.LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }

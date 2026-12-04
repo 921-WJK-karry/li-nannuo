@@ -39,35 +39,50 @@ body {
     to { opacity: 1; transform: none; }
 }
 
-/* 页头 */
+/* 页头：沉浸式蓝色渐变 */
 .LNN_header {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 14px;
-    background: #fff;
-    border-bottom: 1px solid #ececec;
+    padding: 16px 14px 18px;
+    background: linear-gradient(180deg, #4a90e2 0%, #6db3f2 100%);
     position: sticky;
     top: 0;
     z-index: 20;
+    box-shadow: 0 4px 14px rgba(74, 144, 226, .28);
 }
 
 .LNN_back {
+    width: 30px;
+    height: 30px;
     font-size: 22px;
     line-height: 1;
-    color: var(--LNN_blue);
+    color: #fff;
     text-decoration: none;
-    padding: 0 2px;
-    transition: opacity .2s;
+    background: rgba(255, 255, 255, .18);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .15s, background .2s;
 }
-.LNN_back:active { opacity: .5; }
+.LNN_back:active { opacity: 1; transform: scale(.88); background: rgba(255, 255, 255, .3); }
 
-.LNN_page_title { font-size: 17px; font-weight: 800; flex: 1; }
+.LNN_page_title { font-size: 17px; font-weight: 800; flex: 1; color: #fff; letter-spacing: 1px; }
 
-.LNN_head_num { font-size: 11px; color: var(--LNN_sub); }
+.LNN_head_num {
+    font-size: 11px;
+    color: #fff;
+    background: rgba(255, 255, 255, .18);
+    border-radius: 12px;
+    padding: 4px 10px;
+}
 
 /* 分类筛选条 */
-.LNN_filter_bar { padding: 12px 12px 0; }
+.LNN_filter_bar {
+    padding: 14px 12px 0;
+    background: linear-gradient(180deg, rgba(109, 179, 242, .16) 0%, rgba(109, 179, 242, 0) 100%);
+}
 
 .LNN_filter_scroll {
     display: flex;
@@ -83,19 +98,19 @@ body {
     background: #fff;
     font-size: 13px;
     color: #42586e;
-    padding: 6px 16px;
-    border-radius: 16px;
+    padding: 7px 17px;
+    border-radius: 17px;
     transition: all .25s;
 }
 
 .LNN_filter_chip:active { transform: scale(.94); }
 
 .LNN_filter_chip.LNN_chip_on {
-    background: var(--LNN_blue);
-    border-color: var(--LNN_blue);
+    background: linear-gradient(135deg, #4a90e2, #2e7ce6);
+    border-color: transparent;
     color: #fff;
     font-weight: 700;
-    box-shadow: 0 3px 10px rgba(46, 124, 230, .30);
+    box-shadow: 0 4px 12px rgba(46, 124, 230, .35);
 }
 
 /* 卡片列表：两列网格 */
@@ -107,15 +122,21 @@ body {
 }
 
 .LNN_city_card {
-    background: var(--LNN_card);
-    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f7fafd 100%);
+    border-radius: 16px;
     padding: 13px 14px;
-    box-shadow: var(--LNN_shadow);
+    box-shadow: 0 4px 14px rgba(40, 60, 90, .07);
+    border: 1px solid rgba(255, 255, 255, .8);
     display: flex;
     flex-direction: column;
     gap: 8px;
-    transition: transform .15s;
+    transition: transform .18s, box-shadow .25s;
     animation: LNN_fadein .35s ease both;
+}
+
+.LNN_city_card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(74, 144, 226, .16);
 }
 
 .LNN_city_card:active { transform: scale(.96); }
@@ -126,8 +147,8 @@ body {
 
 .LNN_cc_region {
     font-size: 10px;
-    color: var(--LNN_sub);
-    background: #f0f3f7;
+    color: #2e7ce6;
+    background: rgba(74, 144, 226, .1);
     border-radius: 8px;
     padding: 2px 7px;
 }
@@ -179,8 +200,9 @@ body {
     background: #fff;
     font-size: 12px;
     color: #42586e;
-    padding: 6px 13px;
-    border-radius: 15px;
+    padding: 7px 14px;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
     transition: all .25s;
 }
 
@@ -193,7 +215,7 @@ body {
 .LNN_page_num {
     min-width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: none;
     background: #fff;
     font-size: 12.5px;
@@ -202,7 +224,12 @@ body {
     transition: all .2s;
 }
 
-.LNN_page_num.LNN_num_on { background: var(--LNN_blue); color: #fff; font-weight: 700; }
+.LNN_page_num.LNN_num_on {
+    background: linear-gradient(135deg, #4a90e2, #2e7ce6);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 3px 9px rgba(46, 124, 230, .3);
+}
 
 /* 页脚 */
 .LNN_pagefoot { text-align: center; font-size: 11px; color: #c0c0c0; padding: 6px 0 14px; }

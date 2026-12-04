@@ -1,0 +1,71 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-登录页（必选：表单校验、登录接口调用、token 登录态保持、Canvas 图形验证码）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-登录 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_login.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头：蓝色渐变 + 标语 -->
+    <header class="LNN_login_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">2:20</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <img class="LNN_login_logo" src="frontend/images/sun.svg" alt="准点天气logo">
+        <h1 class="LNN_login_title">准点天气</h1>
+        <p class="LNN_login_slogan">让每一次出行都准点</p>
+    </header>
+
+    <!-- 主体：登录表单 -->
+    <main class="LNN_main">
+        <section class="LNN_form_card LNN_page">
+            <h2 class="LNN_form_title">账号登录</h2>
+
+            <div class="LNN_field">
+                <input class="LNN_input" type="text" id="LNN_username" placeholder="请输入用户名（3~20 位）" maxlength="20" autocomplete="username">
+                <p class="LNN_field_err" id="LNN_errUser"></p>
+            </div>
+
+            <div class="LNN_field">
+                <input class="LNN_input" type="password" id="LNN_password" placeholder="请输入密码（6~20 位字母+数字）" maxlength="20" autocomplete="current-password">
+                <p class="LNN_field_err" id="LNN_errPwd"></p>
+            </div>
+
+            <div class="LNN_field LNN_field_captcha">
+                <input class="LNN_input" type="text" id="LNN_captcha" placeholder="请输入图形验证码" maxlength="4">
+                <canvas class="LNN_captcha" id="LNN_captchaCanvas" width="110" height="44" title="点击刷新验证码"></canvas>
+                <p class="LNN_field_err" id="LNN_errCap"></p>
+            </div>
+
+            <div class="LNN_form_row">
+                <label class="LNN_remember"><input type="checkbox" id="LNN_remember" checked> 记住我（7 天免登录）</label>
+                <a class="LNN_forgot" href="login.html" id="LNN_forgot">忘记密码？</a>
+            </div>
+
+            <button class="LNN_submit_btn" id="LNN_btnLogin" type="button">登 录</button>
+
+            <p class="LNN_login_tip">测试账号：zhangwei / 123456</p>
+            <p class="LNN_to_register">还没有账号？<a href="register.html">立即注册</a></p>
+        </section>
+    </main>
+
+    <p class="LNN_pagefoot">准点天气 · 让每一次出行都准点</p>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_login.js"></script>
+</body>
+</html>

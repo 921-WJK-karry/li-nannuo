@@ -32,8 +32,12 @@ body {
     box-shadow: 0 0 40px rgba(0, 0, 0, .12);
 }
 
-/* 页头：浅灰底 + 居中标题 */
-.LNN_header { background: #f0f1f4; padding-bottom: 14px; }
+/* 页头：沉浸式蓝色渐变（与其他页面统一） */
+.LNN_header {
+    background: linear-gradient(180deg, #4a90e2 0%, #6db3f2 100%);
+    padding-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(74, 144, 226, .28);
+}
 
 .LNN_statusbar {
     height: 30px;
@@ -43,14 +47,14 @@ body {
     font-size: 12px;
     font-weight: 700;
     padding: 6px 16px 0;
-    color: #1c2b3a;
+    color: #fff;
 }
 
 .LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
 .LNN_st_4g { font-size: 10px; }
 
 .LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
-.LNN_st_signal i { width: 2.5px; background: #1c2b3a; border-radius: 1px; }
+.LNN_st_signal i { width: 2.5px; background: #fff; border-radius: 1px; }
 .LNN_st_signal i:nth-child(1) { height: 4px; }
 .LNN_st_signal i:nth-child(2) { height: 7px; }
 .LNN_st_signal i:nth-child(3) { height: 10px; }
@@ -60,8 +64,8 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #34c759;
-    color: #fff;
+    background: #fff;
+    color: var(--LNN_blue);
     font-size: 10px;
     font-weight: 700;
     border-radius: 4px;
@@ -71,9 +75,10 @@ body {
 .LNN_page_title {
     text-align: center;
     font-size: 17px;
-    font-weight: 700;
-    color: #1a1a1a;
-    padding-top: 10px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 2px;
+    padding-top: 12px;
 }
 
 /* 主体 */
@@ -88,10 +93,10 @@ body {
 
 /* 常用功能宫格 */
 .LNN_func_card {
-    background: #fff;
+    background: linear-gradient(180deg, #ffffff 0%, #f7fafd 100%);
     border-radius: 16px;
     margin: 0 12px;
-    box-shadow: var(--LNN_shadow);
+    box-shadow: 0 4px 14px rgba(40, 60, 90, .07);
     padding: 16px 4px 8px;
 }
 
@@ -113,12 +118,20 @@ body {
 .LNN_func_item:active { transform: scale(.92); opacity: .7; }
 
 .LNN_func_icon {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     color: var(--LNN_icon_blue);
     display: flex;
     align-items: center;
     justify-content: center;
+    background: rgba(74, 144, 226, .08);
+    border-radius: 50%;
+    transition: transform .25s, background .25s;
+}
+
+.LNN_func_item:hover .LNN_func_icon {
+    transform: translateY(-2px) scale(1.06);
+    background: rgba(74, 144, 226, .16);
 }
 
 .LNN_func_icon svg { width: 28px; height: 28px; }

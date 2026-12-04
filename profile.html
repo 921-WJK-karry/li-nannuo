@@ -1,0 +1,92 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-个人中心（必选：用户信息、收藏城市、设置入口、退出登录）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-个人中心 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_profile.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头：用户信息区（登录态由 JS 渲染） -->
+    <header class="LNN_profile_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">2:30</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+
+        <!-- 已登录视图 -->
+        <div class="LNN_user_box" id="LNN_userBox">
+            <div class="LNN_avatar">👤</div>
+            <div class="LNN_user_info">
+                <p class="LNN_user_nick" id="LNN_userNick">--</p>
+                <p class="LNN_user_name" id="LNN_userName">--</p>
+            </div>
+            <button class="LNN_logout_btn" id="LNN_btnLogout" type="button">退出登录</button>
+        </div>
+
+        <!-- 未登录视图 -->
+        <div class="LNN_user_box LNN_user_guest" id="LNN_guestBox" style="display:none">
+            <div class="LNN_avatar LNN_avatar_gray">👤</div>
+            <div class="LNN_user_info">
+                <p class="LNN_user_nick">未登录</p>
+                <p class="LNN_user_name">登录后可同步收藏与设置</p>
+            </div>
+            <a class="LNN_login_now" href="login.html">去登录</a>
+        </div>
+    </header>
+
+    <!-- 主体 -->
+    <main class="LNN_main">
+
+        <!-- 我的收藏 -->
+        <h2 class="LNN_sec_title">我的收藏城市</h2>
+        <section class="LNN_white_card LNN_page">
+            <div class="LNN_fav_grid" id="LNN_favGrid"></div>
+            <a class="LNN_fav_add" href="list.html">＋ 添加城市</a>
+        </section>
+
+        <!-- 我的设置 -->
+        <h2 class="LNN_sec_title">我的设置</h2>
+        <section class="LNN_white_card LNN_page LNN_setrows">
+            <a class="LNN_set_row" href="setting.html">
+                <span class="LNN_row_icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#3a8ef0" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+                </span>
+                <span class="LNN_row_name">常用功能设置</span>
+                <span class="LNN_arrow">›</span>
+            </a>
+            <a class="LNN_set_row" href="setting.html">
+                <span class="LNN_row_icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#3a8ef0" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>
+                </span>
+                <span class="LNN_row_name">消息推送管理</span>
+                <span class="LNN_arrow">›</span>
+            </a>
+            <a class="LNN_set_row" href="database.html">
+                <span class="LNN_row_icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#3a8ef0" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg>
+                </span>
+                <span class="LNN_row_name">数据库连接测试</span>
+                <span class="LNN_arrow">›</span>
+            </a>
+        </section>
+
+        <p class="LNN_pagefoot">准点天气 · 让每一次出行都准点</p>
+    </main>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_profile.js"></script>
+</body>
+</html>

@@ -326,3 +326,36 @@ insert into public.lnn_favorite_city (user_id, city_id, remark) values
 - 仅创建 `for select to anon using (true)` 策略 → 匿名可读
 - anon / authenticated 角色没有任何 insert / update / delete 策略 → 匿名写入被拒绝
 - `service_role` 角色默认绕过 RLS → 后台管理与写入仅走 service_role
+
+---
+
+## 2026-12-04 用户表（GLM-5.3-Flash）
+说明：lnn_user 表由后端 server.js 启动时自动建表（CREATE TABLE IF NOT EXISTS），空表自动插入 8 条种子数据；
+密码统一为 123456，以 bcrypt 加密存储（高级功能1：密码加密存储），以下 SQL 可在新机器完整重建。
+
+```sql
+CREATE DATABASE IF NOT EXISTS lnn_weather CHARACTER SET utf8mb4;
+USE lnn_weather;
+
+CREATE TABLE IF NOT EXISTS lnn_user (
+  LNN_user_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_username VARCHAR(50) NOT NULL UNIQUE,
+  LNN_password VARCHAR(100) NOT NULL,        -- bcrypt 加密哈希（60 字符）
+  LNN_nickname VARCHAR(50) DEFAULT NULL,
+  LNN_phone VARCHAR(20) DEFAULT NULL,
+  LNN_email VARCHAR(100) DEFAULT NULL,
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO lnn_user (LNN_username, LNN_password, LNN_nickname, LNN_phone, LNN_email) VALUES
+('zhangwei','$2b$10$cozdgN04TLjX4sC3C52LGOQ0Ju3f739B20iWUBkn5RmTx2tzBMTmK','张伟','13800001001','zhangwei@example.com'),
+('wangfang','$2b$10$zQPFt7fudGGCzPy3QNEb0Oq/DcgY.T78xjhJOC9KsK8.qbXLC/gei','王芳','13800001002','wangfang@example.com'),
+('lilei','$2b$10$510dBW8joRMvumdk9VjY4uqLwaxXYsXkHriGb.yfp5S2KoEwrU0ZC','李雷','13800001003','lilei@example.com'),
+('chenjing','$2b$10$KYShyekTAnKzhcHtYhFgJeu3xcF6buUBzKdotAk5ls.2m8hX3EtSS','陈静','13800001004','chenjing@example.com'),
+('liuyang','$2b$10$xFuBv3W34xQp64ORagv8LuKPYDD5qEt7jVKotnlbrZxZrocinXX1C','刘洋','13800001005','liuyang@example.com'),
+('zhaomin','$2b$10$zdMPj0lRroDu9UMNfpJt5.Hp8lOglNuYb57Xf3m0pXMriY/PGxYYq','赵敏','13800001006','zhaomin@example.com'),
+('sunqiang','$2b$10$o8yH78AwunDNlkEhQ4E8XeRpq64N6sxmMYS9IxAPEHxfpG1g7YUcC','孙强','13800001007','sunqiang@example.com'),
+('zhouyan','$2b$10$hTQGgCQGOuGxzkepczLjZu5WYTa9UnNzBYhvIu8EerchZVldzpTxq','周燕','13800001008','zhouyan@example.com');
+```
+
+（以上密码哈希均为 bcrypt(password='123456', saltRounds=10) 的结果；注册新用户时由后端 bcrypt.hash 实时加密）
