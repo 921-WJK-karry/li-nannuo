@@ -1,0 +1,265 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-04 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-设置页样式（常用功能宫格 + 通知推送开关 1:1 还原）
+*/
+:root {
+    --LNN_bg: #f5f6fa;
+    --LNN_text: #22303e;
+    --LNN_sub: #8a97a5;
+    --LNN_blue: #2e7ce6;
+    --LNN_icon_blue: #3a8ef0;
+    --LNN_shadow: 0 8px 24px rgba(40, 60, 90, .06);
+    --LNN_font: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: var(--LNN_font);
+    font-size: 14px;
+    background: #e9ebf0;
+    color: var(--LNN_text);
+}
+
+.LNN_app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--LNN_bg);
+    position: relative;
+    padding-bottom: 74px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .12);
+}
+
+/* 页头：浅灰底 + 居中标题 */
+.LNN_header { background: #f0f1f4; padding-bottom: 14px; }
+
+.LNN_statusbar {
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 16px 0;
+    color: #1c2b3a;
+}
+
+.LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
+.LNN_st_4g { font-size: 10px; }
+
+.LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
+.LNN_st_signal i { width: 2.5px; background: #1c2b3a; border-radius: 1px; }
+.LNN_st_signal i:nth-child(1) { height: 4px; }
+.LNN_st_signal i:nth-child(2) { height: 7px; }
+.LNN_st_signal i:nth-child(3) { height: 10px; }
+.LNN_st_signal i:nth-child(4) { height: 13px; }
+
+.LNN_st_battery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #34c759;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+.LNN_page_title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1a1a1a;
+    padding-top: 10px;
+}
+
+/* 主体 */
+.LNN_main { padding-bottom: 4px; }
+
+.LNN_sec_title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #111;
+    padding: 18px 16px 10px;
+}
+
+/* 常用功能宫格 */
+.LNN_func_card {
+    background: #fff;
+    border-radius: 16px;
+    margin: 0 12px;
+    box-shadow: var(--LNN_shadow);
+    padding: 16px 4px 8px;
+}
+
+.LNN_func_grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 18px;
+}
+
+.LNN_func_item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: transform .15s, opacity .2s;
+}
+
+.LNN_func_item:active { transform: scale(.92); opacity: .7; }
+
+.LNN_func_icon {
+    width: 30px;
+    height: 30px;
+    color: var(--LNN_icon_blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.LNN_func_icon svg { width: 28px; height: 28px; }
+
+.LNN_func_item p { font-size: 12px; color: #22303e; line-height: 1.2; }
+
+/* 设置卡片行 */
+.LNN_set_card {
+    background: #fff;
+    border-radius: 16px;
+    margin: 0 12px;
+    box-shadow: var(--LNN_shadow);
+    padding: 0 14px;
+}
+
+.LNN_set_row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 0;
+    border-bottom: 1px solid #f2f4f8;
+    text-decoration: none;
+    color: inherit;
+    transition: opacity .2s;
+}
+
+.LNN_set_row:last-child { border-bottom: none; }
+.LNN_set_row:active { opacity: .6; }
+
+.LNN_set_left { flex: 1; }
+
+.LNN_set_label { flex: 1; font-size: 15px; color: #1a2b3c; }
+
+.LNN_set_sub { font-size: 11.5px; color: #b0b8c2; margin-top: 4px; }
+
+.LNN_set_value {
+    flex: none;
+    max-width: 55%;
+    font-size: 13px;
+    color: #42586e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.LNN_set_value.LNN_value_gray { color: #b0b8c2; }
+
+.LNN_arrow { flex: none; font-size: 16px; color: #c0c6ce; line-height: 1; }
+
+/* 开关 */
+.LNN_toggle {
+    flex: none;
+    width: 46px;
+    height: 26px;
+    border: none;
+    border-radius: 13px;
+    background: #d5dae0;
+    position: relative;
+    cursor: pointer;
+    transition: background .3s;
+}
+
+.LNN_toggle i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .18);
+    transition: left .3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.LNN_toggle.LNN_toggle_on { background: var(--LNN_blue); }
+.LNN_toggle.LNN_toggle_on i { left: 22px; }
+
+/* 底部导航 */
+.LNN_tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 62px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #eef0f4;
+    z-index: 50;
+    padding: 0 8px;
+}
+
+.LNN_tab_item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    color: #1a1a1a;
+    padding: 8px 0;
+    border-radius: 18px;
+    transition: background .25s, color .25s;
+}
+
+.LNN_tab_item span { line-height: 1; }
+
+.LNN_tab_item.LNN_tab_on {
+    flex: 0 0 88px;
+    flex-direction: row;
+    gap: 6px;
+    color: #fff;
+    background: var(--LNN_blue);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(46, 124, 230, .35);
+}
+
+.LNN_nav_icon { width: 18px; height: 18px; }
+
+.LNN_tab_item:not(.LNN_tab_on):active { color: var(--LNN_blue); }
+
+/* Toast */
+.LNN_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 110px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(20, 28, 38, .82);
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 999;
+    max-width: 80%;
+    text-align: center;
+}
+
+.LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }

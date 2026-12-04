@@ -1,0 +1,153 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-设置页（二级页面：常用功能宫格、通知栏定向推送、我的桌面小组件）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-设置 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_setting.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头 -->
+    <header class="LNN_header">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">2:01</span>
+            <span class="LNN_status_icons">
+                <b class="LNN_st_4g">4G</b>
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <h1 class="LNN_page_title">设置</h1>
+    </header>
+
+    <!-- 主体 -->
+    <main class="LNN_main">
+
+        <!-- 常用功能宫格 -->
+        <h2 class="LNN_sec_title">常用功能</h2>
+        <section class="LNN_func_card">
+            <div class="LNN_func_grid" id="LNN_funcGrid">
+                <a class="LNN_func_item" href="setting.html" data-name="桌面小组件">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><rect x="7" y="7" width="10" height="6" rx="1.5"/><path d="M7 16.5h4M7 19h2.5"/></svg></span>
+                    <p>桌面小组件</p>
+                </a>
+                <a class="LNN_func_item" href="list.html" data-name="添加城市">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="7" height="17" rx="1"/><rect x="13" y="8" width="7" height="12.5" rx="1"/><path d="M6.5 6.5h2M6.5 9.5h2M6.5 12.5h2M15 11h1.8M15 14h1.8M6.5 15.5h2"/></svg></span>
+                    <p>添加城市</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="定位校准">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+                    <p>定位校准</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="大字模式">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/><path d="M8 8.5h6M11 8.5V14M11 14c-1.2 0-2.2-.4-2.8-1.2"/></svg></span>
+                    <p>大字模式</p>
+                </a>
+                <a class="LNN_func_item" href="index.html" data-name="实时天气">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4.5"/><path d="M9 3v1.6M9 13.4V15M3 9h1.6M13.4 9H15M5 5l1.2 1.2M11.8 11.8 13 13"/><path d="M14 20a4 4 0 0 1 0-8 5 5 0 0 1 4.9 4 3 3 0 0 1-1 5.9H14z"/></svg></span>
+                    <p>实时天气</p>
+                </a>
+                <a class="LNN_func_item" href="air.html" data-name="紫外线指数">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span>
+                    <p>紫外线指数</p>
+                </a>
+                <a class="LNN_func_item" href="index.html" data-name="今日天气详情">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 18H8a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 19.6 11 3.6 3.6 0 0 1 17.5 18z"/></svg></span>
+                    <p>今日天气详情</p>
+                </a>
+                <a class="LNN_func_item" href="calendar.html" data-name="40日天气">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8 13.5h2M11 13.5h2M14 13.5h2M8 17h2M11 17h2"/></svg></span>
+                    <p>40日天气</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="历史地震查询">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6.5 10v9h11v-9"/><path d="M10.5 19v-4.5h3V19"/></svg></span>
+                    <p>历史地震查询</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="台风路径">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 12m-2.2 0a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0"/><path d="M14.2 12c2.8 0 5-1.6 5-3.6S16.5 5 13 5.6"/><path d="M10.5 10.2C9.5 7.6 7.4 6.4 5.9 7.3s-1.6 3.4.5 5.6"/><path d="M11.5 14c-.8 2.7.1 5 1.9 5.3 1.8.3 3-1.6 2.4-4.3"/></svg></span>
+                    <p>台风路径</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="卫星云图">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5s1.3-6.1 3.8-8.5z"/></svg></span>
+                    <p>卫星云图</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="钓鱼天气">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 8-4.5 12-1.5l5.5-2.5-2 4 2 4-5.5-2.5C11 17 6 16.5 3 12z"/><circle cx="15.5" cy="11" r=".9" fill="currentColor" stroke="none"/><path d="M12 4.5c0-1.5 1.5-2.5 3-2.5"/></svg></span>
+                    <p>钓鱼天气</p>
+                </a>
+                <a class="LNN_func_item" href="setting.html" data-name="历史天气">
+                    <span class="LNN_func_icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>
+                    <p>历史天气</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- 通知栏定向推送 -->
+        <h2 class="LNN_sec_title">通知栏定向推送</h2>
+        <section class="LNN_set_card">
+            <a class="LNN_set_row" href="setting.html" data-name="消息提醒总开关">
+                <div class="LNN_set_left">
+                    <p class="LNN_set_label">消息提醒总开关</p>
+                    <p class="LNN_set_sub" id="LNN_switchSub">天气通知已开启</p>
+                </div>
+                <span class="LNN_arrow">›</span>
+            </a>
+            <a class="LNN_set_row" href="setting.html" data-name="早晚天气提醒">
+                <p class="LNN_set_label">早晚天气提醒</p>
+                <span class="LNN_set_value">07:00/18:30</span>
+                <span class="LNN_arrow">›</span>
+            </a>
+            <div class="LNN_set_row">
+                <p class="LNN_set_label">空气污染提醒</p>
+                <button class="LNN_toggle LNN_toggle_on" id="LNN_airToggle" aria-label="空气污染提醒开关"><i></i></button>
+            </div>
+            <a class="LNN_set_row" href="list.html" data-name="推送城市">
+                <p class="LNN_set_label">推送城市</p>
+                <span class="LNN_set_value LNN_value_gray">旅顺口区 大连东软信息学院(博川校区)</span>
+                <span class="LNN_arrow">›</span>
+            </a>
+        </section>
+
+        <!-- 我的桌面小组件 -->
+        <h2 class="LNN_sec_title">我的桌面小组件</h2>
+        <section class="LNN_set_card">
+            <a class="LNN_set_row" href="setting.html" data-name="添加桌面小组件">
+                <p class="LNN_set_label">添加桌面小组件</p>
+                <span class="LNN_arrow">›</span>
+            </a>
+        </section>
+    </main>
+
+    <!-- 页脚：底部导航 -->
+    <nav class="LNN_tabbar">
+        <a class="LNN_tab_item" href="index.html" data-page="home">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
+            <span>首页</span>
+        </a>
+        <a class="LNN_tab_item" href="calendar.html" data-page="calendar">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            <span>万年历</span>
+        </a>
+        <a class="LNN_tab_item" href="air.html" data-page="air">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h11a3 3 0 1 0-3-3"/><path d="M4 13h15a3 3 0 1 1-3 3"/><path d="M4 18h7"/></svg>
+            <span>空气质量</span>
+        </a>
+        <a class="LNN_tab_item LNN_tab_on" href="setting.html" data-page="setting">
+            <svg class="LNN_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+            <span>设置</span>
+        </a>
+    </nav>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_setting.js"></script>
+</body>
+</html>

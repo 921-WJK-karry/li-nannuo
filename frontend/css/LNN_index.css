@@ -49,8 +49,8 @@ button { font-family: inherit; border: none; cursor: pointer; }
 
 /* ---------- 顶部天空氛围区 ---------- */
 .LNN_hero_wrap {
-    background: linear-gradient(180deg, #aed8f4 0%, #cfe7f9 52%, #f0f5fa 100%);
-    padding-bottom: 12px;
+    background: linear-gradient(180deg, #dcecf9 0%, #eaf3fb 100%);
+    padding-bottom: 0;
 }
 
 .LNN_statusbar {
@@ -64,7 +64,9 @@ button { font-family: inherit; border: none; cursor: pointer; }
     color: #1c2b3a;
 }
 
-.LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
+.LNN_status_icons { display: inline-flex; align-items: center; gap: 5px; }
+
+.LNN_st_icon { width: 13px; height: 13px; }
 
 .LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
 .LNN_st_signal i { width: 2.5px; background: #1c2b3a; border-radius: 1px; }
@@ -79,7 +81,7 @@ button { font-family: inherit; border: none; cursor: pointer; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #34c759;
+    background: #2a2f36;
     color: #fff;
     font-size: 10px;
     font-weight: 700;
@@ -147,19 +149,26 @@ button { font-family: inherit; border: none; cursor: pointer; }
 
 .LNN_svg { width: 16px; height: 16px; }
 
-/* 今天/明天城市行（通栏） */
+/* 今天/明天城市行（通栏，各自天空底色） */
 .LNN_city_row {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 18px 6px 16px;
+    padding: 14px 18px 12px 16px;
 }
 
-.LNN_city_tom { padding-bottom: 14px; }
+.LNN_city_today {
+    background: linear-gradient(180deg, #c9e2f8 0%, #e6f2fc 100%);
+}
+
+.LNN_city_tom {
+    background: linear-gradient(180deg, #f4f7fa 0%, #e9eef3 100%);
+    padding-bottom: 16px;
+}
 
 .LNN_hero_icon {
-    width: 108px;
-    height: 100px;
+    width: 128px;
+    height: 118px;
     flex-shrink: 0;
     filter: drop-shadow(0 6px 10px rgba(90, 140, 190, .28));
 }
@@ -170,41 +179,41 @@ button { font-family: inherit; border: none; cursor: pointer; }
     display: inline-block;
     background: #3d9be9;
     color: #fff;
-    font-size: 13px;
-    padding: 3px 12px;
+    font-size: 14px;
+    padding: 4px 13px;
     border-radius: 7px;
 }
 
-.LNN_city_temp { margin-top: 6px; line-height: 1; }
+.LNN_city_temp { margin-top: 7px; line-height: 1; }
 
-.LNN_city_temp b { font-size: 29px; font-weight: 800; color: #22334a; letter-spacing: .5px; }
+.LNN_city_temp b { font-size: 32px; font-weight: 800; color: #22334a; letter-spacing: .5px; }
 
-.LNN_city_cur { font-size: 13px; color: #43637f; margin-left: 5px; font-weight: 400; }
+.LNN_city_cur { font-size: 13px; color: #43637f; margin-left: 6px; font-weight: 400; }
 
-.LNN_city_desc { font-size: 27px; color: #111; font-weight: 600; margin-top: 4px; letter-spacing: 1px; }
+.LNN_city_desc { font-size: 35px; color: #111; font-weight: 700; margin-top: 6px; letter-spacing: 1px; }
 
 .LNN_tag_col {
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 9px;
 }
 
-.LNN_tag { font-size: 13px; color: #fff; padding: 4px 11px; border-radius: 7px; }
+.LNN_tag { font-size: 13.5px; color: #fff; padding: 5px 12px; border-radius: 7px; }
 .LNN_tag_aqi { background: #1ba8a0; }
 .LNN_tag_warn { background: #3d9be9; }
 
 /* 提醒条 */
 .LNN_notice {
-    margin: 4px 12px 0;
-    background: rgba(255, 255, 255, .82);
-    border-radius: 12px;
-    padding: 10px 14px;
+    margin: 10px 12px 0;
+    background: #fff;
+    border-radius: 20px;
+    padding: 11px 16px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
+    gap: 9px;
+    font-size: 13.5px;
     color: #3a4a5a;
     box-shadow: 0 4px 12px rgba(90, 140, 190, .10);
 }
@@ -280,7 +289,9 @@ button { font-family: inherit; border: none; cursor: pointer; }
 
 .LNN_car_dots i.LNN_car_on { width: 16px; background: #fff; }
 
-/* ---------- 逐小时 ---------- */
+/* ---------- 逐小时（通栏灰底，无卡片） ---------- */
+.LNN_hourly_sec { padding: 16px 8px 6px; }
+
 .LNN_hourly {
     display: flex;
     overflow-x: auto;
@@ -300,7 +311,7 @@ button { font-family: inherit; border: none; cursor: pointer; }
 
 .LNN_hour_time { font-size: 12px; color: var(--LNN_sub); }
 
-.LNN_hour_desc { margin-top: 12px; color: #55595f; font-size: 12.5px; }
+.LNN_hour_desc { margin-top: 12px; color: #3c4a58; font-size: 13px; }
 
 .LNN_hour_ico { margin-top: 5px; height: 27px; }
 .LNN_hour_ico img { width: 27px; height: 27px; }
@@ -311,10 +322,18 @@ button { font-family: inherit; border: none; cursor: pointer; }
 .LNN_hour_past .LNN_hour_ico { opacity: .55; }
 .LNN_hour_past .LNN_hour_temp { color: #6d737b; font-weight: 400; }
 
-.LNN_hour_now { background: #d9e9fb; }
-.LNN_hour_now .LNN_hour_time { color: var(--LNN_blue); font-weight: 700; }
+.LNN_hour_now { background: #dbeafc; }
+.LNN_hour_now .LNN_hour_time { color: #1a2b3c; font-weight: 700; }
 
-/* ---------- 15日天气 ---------- */
+/* ---------- 15日天气（通栏白卡） ---------- */
+.LNN_daily_sec {
+    background: var(--LNN_card);
+    border-radius: 16px 16px 0 0;
+    margin-top: 8px;
+    padding: 14px 16px 8px;
+    box-shadow: var(--LNN_shadow);
+}
+
 .LNN_daily_tabs { display: flex; align-items: center; gap: 12px; }
 
 .LNN_tab_link {
@@ -436,17 +455,24 @@ button { font-family: inherit; border: none; cursor: pointer; }
 
 .LNN_tab_item span { line-height: 1; }
 
+/* 激活项：蓝色胶囊仅图标；未激活项：纯文字 */
+.LNN_tab_item svg { display: none; }
+
 .LNN_tab_item.LNN_tab_on {
-    flex: 0 0 88px;
-    flex-direction: row;
-    gap: 6px;
+    flex: 0 0 64px;
+    padding: 9px 0;
     color: #fff;
     background: var(--LNN_blue);
-    font-weight: 700;
     box-shadow: 0 2px 8px rgba(46, 124, 230, .35);
 }
 
-.LNN_nav_icon { width: 18px; height: 18px; }
+.LNN_tab_item.LNN_tab_on svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.LNN_tab_item.LNN_tab_on span { display: none; }
 
 .LNN_tab_item:not(.LNN_tab_on):active { color: var(--LNN_blue); }
 

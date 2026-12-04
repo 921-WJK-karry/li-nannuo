@@ -19,7 +19,9 @@
         <header class="LNN_statusbar">
             <span class="LNN_status_time">1:59</span>
             <span class="LNN_status_icons">
-                <b class="LNN_st_4g">4G</b>
+                <svg class="LNN_st_icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7" fill="none" stroke="#1c2b3a" stroke-width="2"/><path d="M12 9.5V13l2.5 1.5M7 4 4.5 6M17 4l2.5 2" fill="none" stroke="#1c2b3a" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="LNN_st_icon" viewBox="0 0 24 24"><path d="M7 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zM9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="#1c2b3a" stroke-width="2" stroke-linejoin="round"/></svg>
+                <svg class="LNN_st_icon" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z" fill="#1c2b3a"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>
                 <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
                 <span class="LNN_st_battery">100</span>
             </span>
@@ -38,7 +40,7 @@
         </div>
 
         <!-- 今天卡片 -->
-        <section class="LNN_city_row">
+        <section class="LNN_city_row LNN_city_today">
             <img class="LNN_hero_icon" src="frontend/images/cloudy.svg" alt="多云转小雨">
             <div class="LNN_city_info">
                 <div><span class="LNN_badge">今天</span></div>
@@ -64,14 +66,16 @@
             </div>
         </section>
 
+        </section>
+    </div>
+
+    <main class="LNN_main" id="LNN_mainScroll">
+
         <!-- 提醒条 -->
         <div class="LNN_notice" id="LNN_alertBar">
             <svg class="LNN_notice_bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-1.8 3h15.6L18 13V9a6 6 0 0 0-6-6z" fill="none" stroke="#3a4a5a" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" fill="none" stroke="#3a4a5a" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span>今天晚上19点有小雨</span>
         </div>
-    </div>
-
-    <main class="LNN_main" id="LNN_mainScroll">
 
         <!-- 轮播图：天气贴士（JS效果：自动轮播 + 圆点 + 触摸滑动） -->
         <section class="LNN_card LNN_page">
@@ -96,17 +100,13 @@
             </div>
         </section>
 
-        <!-- 逐小时预报 -->
-        <section class="LNN_card LNN_page">
-            <div class="LNN_row_head">
-                <h2 class="LNN_card_title">逐小时预报</h2>
-                <span class="LNN_more" id="LNN_hourMore">详情 ›</span>
-            </div>
+        <!-- 逐小时预报（通栏，无卡片标题） -->
+        <section class="LNN_hourly_sec LNN_page">
             <div class="LNN_hourly" id="LNN_hourlyScroll"></div>
         </section>
 
-        <!-- 15日天气 -->
-        <section class="LNN_card LNN_page">
+        <!-- 15日天气（通栏白卡） -->
+        <section class="LNN_daily_sec LNN_page">
             <div class="LNN_row_head">
                 <h2 class="LNN_card_title">15日天气</h2>
                 <div class="LNN_daily_tabs" id="LNN_dailyTabs">
