@@ -19,7 +19,17 @@ var LNN_MOCK = {
         { week_label: '今天', date_label: '12/04', icon: 'cloudy', weather: '多云转小雨', temp: '0~9°', gray: false },
         { week_label: '明天', date_label: '12/05', icon: 'rain', weather: '中雨转阴', temp: '2~7°', gray: false },
         { week_label: '周日', date_label: '12/06', icon: 'cloud', weather: '阴转小雪', temp: '0~2°', gray: false },
-        { week_label: '周一', date_label: '12/07', icon: 'snow', weather: '小雪转阴', temp: '-3~0°', gray: false }
+        { week_label: '周一', date_label: '12/07', icon: 'snow', weather: '小雪转阴', temp: '-3~0°', gray: false },
+        { week_label: '周二', date_label: '12/08', icon: 'cloudy', weather: '多云', temp: '-2~3°', gray: false },
+        { week_label: '周三', date_label: '12/09', icon: 'sun', weather: '晴', temp: '-4~4°', gray: false },
+        { week_label: '周四', date_label: '12/10', icon: 'cloud', weather: '阴', temp: '-3~2°', gray: false },
+        { week_label: '周五', date_label: '12/11', icon: 'snow', weather: '小雪', temp: '-5~0°', gray: false },
+        { week_label: '周六', date_label: '12/12', icon: 'cloudy', weather: '多云转晴', temp: '-4~3°', gray: false },
+        { week_label: '周日', date_label: '12/13', icon: 'sun', weather: '晴', temp: '-3~5°', gray: false },
+        { week_label: '周一', date_label: '12/14', icon: 'cloud', weather: '阴转多云', temp: '-2~4°', gray: false },
+        { week_label: '周二', date_label: '12/15', icon: 'rain', weather: '小雨', temp: '1~6°', gray: false },
+        { week_label: '周三', date_label: '12/16', icon: 'cloudy', weather: '多云', temp: '-1~5°', gray: false },
+        { week_label: '周四', date_label: '12/17', icon: 'sun', weather: '晴', temp: '-2~6°', gray: false }
     ],
     hot: [
         { city: '北京', icon: 'sun', weather: '晴', temp: '-2~6°' },
@@ -145,7 +155,7 @@ function LNN_renderDaily(LNN_list) {
         var LNN_gray = !!LNN_item.gray;
 
         if (LNN_item.week_label === '昨天') { LNN_labelCls += ' LNN_lb_gray'; LNN_gray = true; }
-        if (LNN_item.week_label === '明天') { LNN_labelCls += ' LNN_lb_red'; }
+        if (LNN_item.week_label === '明天' || LNN_item.week_label === '周日') { LNN_labelCls += ' LNN_lb_red'; }
         if (LNN_item.week_label === '今天') { LNN_rowCls += ' LNN_row_today'; }
 
         var LNN_icon = String(LNN_item.icon).indexOf('️') > -1 ? LNN_mapIcon(LNN_item.icon) : LNN_item.icon;
