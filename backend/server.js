@@ -27,7 +27,7 @@ LNN_loadEnv();
 
 LNN_app.use(LNN_cors());                      // 开放全部跨域（仅课程作业使用）
 LNN_app.use(LNN_express.json({ limit: '12mb' }));   // 解析 JSON 请求体（放宽限制以支持图片/音频 base64）
-LNN_app.use(LNN_express.static(LNN_path.join(__dirname, '..')));  // 托管项目根目录（HTML 在根目录，css/js/images 在 frontend/）
+LNN_app.use(LNN_express.static(LNN_path.join(__dirname, '..')));  // 托管项目根目录（HTML 与 css/js/fonts/images 均在根目录）
 
 /**
  * 功能：校验请求参数，用户名密码非空检查

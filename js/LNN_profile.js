@@ -95,7 +95,7 @@ function LNN_renderFavs() {
             LNN_html += '<a class="LNN_fav_item" href="detail.html?city=' + encodeURIComponent(LNN_city) + '" data-city="' + LNN_city + '" style="animation-delay:' + (LNN_i * 0.05) + 's">' +
                 '<button class="LNN_fav_del" data-city="' + LNN_city + '" aria-label="删除收藏">×</button>' +
                 '<p class="LNN_fav_city">' + LNN_city + '</p>' +
-                '<img src="frontend/images/' + LNN_d.icon + '.svg" alt="' + LNN_d.desc + '">' +
+                '<img src="images/' + LNN_d.icon + '.svg" alt="' + LNN_d.desc + '">' +
                 '<p class="LNN_fav_t">' + LNN_d.temp + '°</p>' +
                 '<p class="LNN_fav_w">' + LNN_d.desc + '</p>' +
                 '</a>';

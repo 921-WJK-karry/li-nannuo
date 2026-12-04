@@ -472,3 +472,12 @@
 > 根据《高级网页设计I 三级项目实验指导书》逐项核查代码，除演示视频外补齐全部缺口：1) 后台管理 admin.html（登录鉴权拦截 401、城市/用户/收藏 3 实体增删改查+搜索+分页）+ ECharts 仪表盘（本地引入，图表数据来自统计接口真实数据）；2) 补列表/详情/搜索 3 个真实接口（GET /api/lnn_city_list、GET /api/lnn_city_detail、GET /api/lnn_city_search，MySQL 数据驱动），list.html/detail.html 改调接口+本地兜底；3) 小修：启动后台.bat 改名 start-backend.bat（汉字文件名扣分项）、mysqldump 导出数据库 SQL、后续提交信息加 feat/fix 前缀
 
 ---
+
+## 记录 48
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 根据图片格式放文件，调整（按实验指导书目录结构：css/、js/、images/、fonts/ 提升到项目根目录，删除 frontend/ 层级，同步批量更新 25 个 HTML/JS/MD 文件的资源引用路径 frontend/css→css 等，更新 AGENTS.md 目录规范与 server.js 注释，新建 fonts/ 空目录留 .gitkeep；data/ 为路径 C 专用不创建，避免无关文件扣分）
+
+---

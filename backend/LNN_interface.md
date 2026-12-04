@@ -3,7 +3,7 @@
 > 后端路径：B（BAAS 平台）— Supabase REST API
 > Base URL：`https://rmzobvrzphpduwrupcgz.supabase.co/rest/v1`
 > 请求头：`apikey: {anon key}`、`Authorization: Bearer {anon key}`
-> 统一响应：前端封装于 `frontend/js/LNN_api.js` 的 `LNN_apiGet()`，统一返回 `{ "code": 0, "msg": "提示信息", "data": [...] }`
+> 统一响应：前端封装于 `js/LNN_api.js` 的 `LNN_apiGet()`，统一返回 `{ "code": 0, "msg": "提示信息", "data": [...] }`
 
 ---
 

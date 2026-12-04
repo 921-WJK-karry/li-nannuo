@@ -52,7 +52,7 @@ var LNN_iconMap = {
  * 功能：根据图标 key 生成本地 SVG 图片标签（images/ 目录，无外部资源）
  */
 function LNN_wIcon(LNN_key) {
-    return '<img src="frontend/images/' + LNN_key + '.svg" alt="天气图标">';
+    return '<img src="images/' + LNN_key + '.svg" alt="天气图标">';
 }
 
 /**

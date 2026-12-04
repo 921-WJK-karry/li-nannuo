@@ -84,7 +84,7 @@ function LNN_renderCards(LNN_data) {
                 '<span class="LNN_cc_region">' + LNN_item.region + '</span>' +
             '</div>' +
             '<div class="LNN_cc_mid">' +
-                '<img src="frontend/images/' + LNN_item.icon + '.svg" alt="' + LNN_item.weather + '">' +
+                '<img src="images/' + LNN_item.icon + '.svg" alt="' + LNN_item.weather + '">' +
                 '<span class="LNN_cc_temp">' + LNN_item.low + '~' + LNN_item.high + '°</span>' +
             '</div>' +
             '<p class="LNN_cc_weather">' + LNN_item.weather + '</p>' +

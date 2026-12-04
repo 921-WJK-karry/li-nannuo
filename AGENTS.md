@@ -6,13 +6,13 @@
 
 - 前端：HTML 页面文件位于**项目根目录**（如 index.html、list.html、database.html）
   - 原生 HTML、CSS、JavaScript，禁止使用任何第三方库、框架、CDN 链接
-  - 目录结构：`frontend/` 下建 `css/`、`js/`、`fonts/`、`images/` 子目录存放样式、脚本与资源；
+  - 目录结构（与实验指导书一致）：项目根目录下建 `css/`、`js/`、`fonts/`、`images/` 子目录存放样式、脚本与资源；
     `fonts/` 存放 iconfont 图标文件（如果有）
-  - HTML 中引用资源路径统一带 `frontend/` 前缀（如 `frontend/css/LNN_index.css`）
+  - HTML 中引用资源路径统一从根目录出发（如 `css/LNN_index.css`、`js/LNN_index.js`、`images/sun.svg`）
   - 禁止使用带文字的截图充当页面图片（截图中的文字必须用真实 HTML 文本实现）
 - 后端：`backend/` 目录，Node.js + Express，RESTful + MVC 风格
   - 所有接口以 `/api/` 为前缀，端口固定为 `8324`（324 为本人学号最后三位）
-  - 使用 `express.static` 托管 `frontend/` 静态资源目录
+  - 使用 `express.static` 托管项目根目录（HTML 与 css/js/fonts/images 均在根目录）
   - 通过 `cors` 中间件开放全部跨域访问（本配置仅用于课程作业）
   - 依赖安装前先将 npm 源切换为国内镜像：
     ```powershell

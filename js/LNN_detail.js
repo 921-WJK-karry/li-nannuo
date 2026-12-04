@@ -77,7 +77,7 @@ function LNN_renderDetail(LNN_city, LNN_api) {
         LNN_d = LNN_CITY_DATA[LNN_city] || LNN_DEFAULT_CITY;
     }
     document.getElementById('LNN_detailCity').textContent = LNN_city;
-    document.getElementById('LNN_detailIcon').src = 'frontend/images/' + LNN_d.icon + '.svg';
+    document.getElementById('LNN_detailIcon').src = 'images/' + LNN_d.icon + '.svg';
     document.getElementById('LNN_detailIcon').alt = LNN_d.desc;
     document.getElementById('LNN_heroTemp').textContent = LNN_d.temp + '°';
     document.getElementById('LNN_heroRange').textContent = LNN_d.range;
@@ -180,7 +180,7 @@ function LNN_renderReco(LNN_cur, LNN_apiList) {
     LNN_items.forEach(function (LNN_it) {
         LNN_html += '<a class="LNN_reco_card" href="detail.html?city=' + encodeURIComponent(LNN_it.city) + '" data-city="' + LNN_it.city + '">' +
             '<span class="LNN_reco_city">' + LNN_it.city + '</span>' +
-            '<img src="frontend/images/' + LNN_it.icon + '.svg" alt="' + LNN_it.desc + '">' +
+            '<img src="images/' + LNN_it.icon + '.svg" alt="' + LNN_it.desc + '">' +
             '<span class="LNN_reco_t">' + LNN_it.temp + '°</span>' +
             '<span class="LNN_reco_w">' + LNN_it.desc + '</span>' +
             '</a>';
