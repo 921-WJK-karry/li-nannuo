@@ -1,0 +1,285 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-04 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-在线客服页样式（青绿客服页头 + 气泡消息流 + 快捷问题 chips）
+*/
+:root {
+    --LNN_bg: #f5f6fa;
+    --LNN_text: #22303e;
+    --LNN_green: #2e9e8f;
+    --LNN_green_deep: #1f8577;
+    --LNN_shadow: 0 8px 24px rgba(40, 60, 90, .06);
+    --LNN_font: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: var(--LNN_font);
+    font-size: 14px;
+    background: #e9ebf0;
+    color: var(--LNN_text);
+}
+
+.LNN_app {
+    max-width: 430px;
+    margin: 0 auto;
+    height: 100vh;
+    background: var(--LNN_bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .12);
+}
+
+@keyframes LNN_fadein {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 页头（客服青绿配色，区别于 AI 助手的蓝色） */
+.LNN_svc_head {
+    background: linear-gradient(180deg, #1f8577 0%, #2e9e8f 55%, #4dbfae 100%);
+    flex-shrink: 0;
+}
+
+.LNN_statusbar {
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px 0;
+    color: #fff;
+}
+
+.LNN_status_icons { display: inline-flex; align-items: center; gap: 6px; }
+
+.LNN_st_signal { display: inline-flex; align-items: flex-end; gap: 1.5px; }
+.LNN_st_signal i { width: 2.5px; background: #fff; border-radius: 1px; }
+.LNN_st_signal i:nth-child(1) { height: 4px; }
+.LNN_st_signal i:nth-child(2) { height: 7px; }
+.LNN_st_signal i:nth-child(3) { height: 10px; }
+.LNN_st_signal i:nth-child(4) { height: 13px; }
+
+.LNN_st_battery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: var(--LNN_green);
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+.LNN_svc_nav { display: flex; align-items: center; gap: 10px; padding: 12px 14px 14px; }
+
+.LNN_svg { width: 18px; height: 18px; }
+
+.LNN_back_btn, .LNN_clear_btn {
+    width: 34px;
+    height: 34px;
+    background: rgba(255, 255, 255, .18);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .15s;
+}
+
+.LNN_back_btn:active, .LNN_clear_btn:active { transform: scale(.88); }
+
+.LNN_svc_title_box { flex: 1; min-width: 0; }
+
+.LNN_svc_title { font-size: 17px; font-weight: 800; color: #fff; }
+
+.LNN_svc_sub { font-size: 11px; color: rgba(255, 255, 255, .8); margin-top: 3px; }
+
+/* 消息区 */
+.LNN_svc_body { flex: 1; overflow-y: auto; padding: 14px 12px 8px; }
+
+.LNN_svc_welcome { margin-bottom: 14px; animation: LNN_fadein .3s ease both; }
+
+.LNN_svc_card {
+    background: #fff;
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+    padding: 12px 14px;
+    box-shadow: var(--LNN_shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.LNN_svc_card b { font-size: 14px; }
+
+.LNN_svc_card span { color: #5a6b7a; font-size: 12.5px; }
+
+.LNN_msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 14px;
+    animation: LNN_fadein .3s ease both;
+}
+
+.LNN_msg_user { flex-direction: row-reverse; }
+
+.LNN_msg_avatar {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.LNN_msg_ai .LNN_msg_avatar { background: linear-gradient(135deg, #2e9e8f, #1f8577); }
+
+.LNN_msg_user .LNN_msg_avatar { background: #ffd257; }
+
+.LNN_msg_bubble {
+    max-width: 74%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.LNN_msg_ai .LNN_msg_bubble {
+    background: #fff;
+    color: #22303e;
+    border-top-left-radius: 4px;
+    box-shadow: var(--LNN_shadow);
+}
+
+.LNN_msg_user .LNN_msg_bubble {
+    background: linear-gradient(135deg, #2e9e8f, #1f8577);
+    color: #fff;
+    border-top-right-radius: 4px;
+    box-shadow: 0 4px 12px rgba(31, 133, 119, .3);
+}
+
+/* 打字中动画 */
+.LNN_typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+
+.LNN_typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #a8b6c4;
+    animation: LNN_blink 1.2s infinite;
+}
+
+.LNN_typing i:nth-child(2) { animation-delay: .15s; }
+.LNN_typing i:nth-child(3) { animation-delay: .3s; }
+
+@keyframes LNN_blink {
+    0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* 快捷问题 chips */
+.LNN_svc_faq {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 12px 4px;
+    background: var(--LNN_bg);
+}
+
+.LNN_faq_chip {
+    flex: none;
+    border: 1px solid #bfe3dc;
+    background: #fff;
+    color: var(--LNN_green_deep);
+    font-size: 12px;
+    padding: 7px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .2s, transform .15s;
+}
+
+.LNN_faq_chip:hover { background: #eafaf7; }
+.LNN_faq_chip:active { transform: scale(.95); }
+
+/* 输入区 */
+.LNN_svc_foot { flex-shrink: 0; background: #fff; border-top: 1px solid #eef0f4; padding: 10px 12px 8px; }
+
+.LNN_input_bar { display: flex; gap: 8px; }
+
+.LNN_svc_input {
+    flex: 1;
+    height: 44px;
+    border: 1.5px solid #e3e8ee;
+    border-radius: 22px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: #fafbfc;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.LNN_svc_input:focus {
+    border-color: var(--LNN_green);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(46, 158, 143, .12);
+}
+
+.LNN_send_btn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2e9e8f, #1f8577);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(31, 133, 119, .35);
+    transition: transform .15s;
+    flex-shrink: 0;
+}
+
+.LNN_send_btn:active { transform: scale(.88); }
+.LNN_send_btn.LNN_sending { opacity: .6; pointer-events: none; }
+
+.LNN_svc_hint { margin-top: 8px; text-align: center; font-size: 10.5px; color: #b0b8c2; }
+
+.LNN_quicknav_a { color: var(--LNN_green_deep); }
+
+/* Toast */
+.LNN_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 140px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(20, 28, 38, .82);
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 999;
+    max-width: 80%;
+    text-align: center;
+}
+
+.LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }

@@ -132,6 +132,64 @@ LNN_app.post('/api/lnn_ai_chat', async function (LNN_req, LNN_res) {
     }
 });
 
+/**
+ * 功能：在线客服接口，代理转发七牛云 AI 网关（OpenAI 兼容）qiniu/conatus-free 模型；
+ *       API Key 仅存 .env，绝不下发到前端
+ * 路由：POST /api/lnn_service_chat  body: { messages: [{role, content}, ...] }
+ */
+LNN_app.post('/api/lnn_service_chat', async function (LNN_req, LNN_res) {
+    const LNN_body = LNN_req.body || {};
+    const LNN_messages = Array.isArray(LNN_body.messages) ? LNN_body.messages : null;
+    if (!LNN_messages || LNN_messages.length === 0) {
+        return LNN_res.json({ code: 1, msg: 'messages 不能为空', data: null });
+    }
+    const LNN_clean = LNN_messages
+        .filter(function (LNN_m) { return LNN_m && (LNN_m.role === 'user' || LNN_m.role === 'assistant' || LNN_m.role === 'system'); })
+        .slice(-12)
+        .map(function (LNN_m) { return { role: LNN_m.role, content: String(LNN_m.content).slice(0, 2000) }; });
+
+    try {
+        const LNN_base = (process.env.QINIU_CUSTOMER_SERVICE_BASE_URL || 'https://api.qnaigc.com/v1').replace(/\/+$/, '');
+        const LNN_model = process.env.QINIU_CUSTOMER_SERVICE_MODEL || 'qiniu/conatus-free';
+        // 免费模型偶发全局限流：自动重试最多 2 次，间隔 3s / 6s
+        let LNN_ret, LNN_data;
+        for (var LNN_try = 0; LNN_try < 3; LNN_try++) {
+            if (LNN_try > 0) {
+                await new Promise(function (LNN_r) { setTimeout(LNN_r, LNN_try * 3000); });
+            }
+            LNN_ret = await fetch(LNN_base + '/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + process.env.QINIU_CUSTOMER_SERVICE_API_KEY
+                },
+                body: JSON.stringify({
+                    model: LNN_model,
+                    messages: LNN_clean,
+                    temperature: 0.7,
+                    max_tokens: 800,
+                    stream: false
+                })
+            });
+            LNN_data = await LNN_ret.json();
+            const LNN_isLimit = LNN_data.error && LNN_data.error.code === 'free_campaign_global_limit';
+            if (!LNN_isLimit) { break; }
+            console.log('[LNN_server] 客服限流，第 ' + LNN_try + ' 次重试...');
+        }
+        if (!LNN_ret.ok || !LNN_data.choices || !LNN_data.choices[0]) {
+            console.error('[LNN_server] 客服接口返回异常：' + JSON.stringify(LNN_data).slice(0, 300));
+            const LNN_isLimit = LNN_data.error && LNN_data.error.code === 'free_campaign_global_limit';
+            return LNN_res.json({ code: 2, msg: LNN_isLimit ? '免费模型当前限流，请稍后再试' : '客服服务返回异常：' + (LNN_data.message || LNN_ret.status), data: null });
+        }
+        const LNN_reply = LNN_data.choices[0].message.content;
+        console.log('[LNN_server] 客服回复成功，长度 ' + LNN_reply.length);
+        LNN_res.json({ code: 0, msg: 'ok', data: { reply: LNN_reply, model: LNN_data.model } });
+    } catch (LNN_e) {
+        console.error('[LNN_server] 客服请求失败：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '客服请求失败：' + LNN_e.message, data: null });
+    }
+});
+
 LNN_app.listen(LNN_PORT, function () {
     console.log('[LNN_server] 准点天气后端已启动：http://localhost:' + LNN_PORT);
 });

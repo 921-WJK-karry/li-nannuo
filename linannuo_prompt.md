@@ -409,3 +409,30 @@
 > 用户提供了硅基流动官方 curl 示例（POST https://api.siliconflow.cn/v1/chat/completions，模型 deepseek-ai/DeepSeek-V4-Flash，system"你是一个有用的助手"+ user"你好，请介绍一下你自己"），要求验证该模型可用性（用已有 API Key 实测）
 
 ---
+
+## 记录 41
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> sk-ayqz...（API Key）/ SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1 / SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash（与 backend/.env 现有配置逐项核对，确认一致无需修改）
+
+---
+
+## 记录 42
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 使用七牛的 api key 完成在线客服页面：Model ID：qiniu/conatus-free；Api-key：sk-06e8...；OpenAI BaseURL：https://api.qnaigc.com/v1（新增在线客服页 service.html + 后端代理 POST /api/lnn_service_chat，七牛配置入 .env；角色设定为准点天气在线客服；首页/导航加入口；接口记录 LNN_interface.md）
+
+---
+
+## 记录 43
+- **时间**：2026-12-04
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> QINIU_CUSTOMER_SERVICE_BASE_URL=https://api.qnaigc.com/v1 / QINIU_CUSTOMER_SERVICE_MODEL=qiniu/conatus-free / QINIU_CUSTOMER_SERVICE_API_KEY=sk-06e8...（按此命名更新 .env 与 server.js 读取逻辑）
+
+---

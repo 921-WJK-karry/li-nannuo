@@ -118,3 +118,30 @@
   另有 SILICONFLOW_VISION_MODEL（Qwen/Qwen3-VL-8B-Instruct）与 AI_PROVIDER（siliconflow/qiniu）预留；
   仅保留最近 12 条消息、单条 2000 字截断；key 不下发前端
 - 修改时间：2026-12-04（记录 39 改为 BASE_URL 变量拼接；记录 40 默认模型切换 DeepSeek-V4-Flash）
+
+### 4. POST /api/lnn_service_chat（在线客服，七牛云 AI 网关代理）
+- 请求参数（JSON body）：
+
+```json
+{ "messages": [ { "role": "user", "content": "天气数据是从哪里来的？" } ] }
+```
+
+- 成功响应：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "reply": "准点天气的天气数据来自……",
+    "model": "qiniu/conatus-free"
+  }
+}
+```
+
+- 失败响应（限流）：`{ "code": 2, "msg": "免费模型当前限流，请稍后再试", "data": null }`
+- 说明：后端读取 .env 的 QINIU_CUSTOMER_SERVICE_API_KEY / QINIU_CUSTOMER_SERVICE_BASE_URL
+  （https://api.qnaigc.com/v1）/ QINIU_CUSTOMER_SERVICE_MODEL（qiniu/conatus-free）
+  转发 {BASE_URL}/chat/completions（OpenAI 兼容）；
+  仅保留最近 12 条消息、单条 2000 字截断；key 不下发前端；免费模型偶发限流已做自动重试（2 次）与友好提示
+- 修改时间：2026-12-04（记录 43 环境变量改名为 QINIU_CUSTOMER_SERVICE_*）

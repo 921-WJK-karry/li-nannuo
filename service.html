@@ -1,0 +1,74 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-04 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-在线客服（七牛云 AI 网关 qiniu/conatus-free，后端代理 /api/lnn_service_chat）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-在线客服 24002120324 李南诺</title>
+    <link rel="stylesheet" href="frontend/css/LNN_service.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头 -->
+    <header class="LNN_svc_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">3:20</span>
+            <span class="LNN_status_icons">
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_svc_nav">
+            <button class="LNN_back_btn" id="LNN_btnBack" aria-label="返回">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="LNN_svc_title_box">
+                <h1 class="LNN_svc_title">在线客服</h1>
+                <p class="LNN_svc_sub" id="LNN_svcStatus">人工秒回 · 在线</p>
+            </div>
+            <button class="LNN_clear_btn" id="LNN_btnClear" aria-label="清空会话">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 消息区 -->
+    <main class="LNN_svc_body" id="LNN_svcBody">
+        <div class="LNN_svc_welcome">
+            <div class="LNN_svc_card">
+                <b>您好，我是准点天气客服小准 🎧</b>
+                <span>产品功能、数据说明、使用问题都可以问我，典型问题点下方直达：</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- 快捷问题 -->
+    <div class="LNN_svc_faq" id="LNN_svcFaq">
+        <button class="LNN_faq_chip" data-q="天气数据是从哪里来的？">天气数据来源？</button>
+        <button class="LNN_faq_chip" data-q="怎么添加和切换城市？">怎么添加城市？</button>
+        <button class="LNN_faq_chip" data-q="登录密码是加密保存的吗？">密码安全吗？</button>
+        <button class="LNN_faq_chip" data-q="我发现了问题，怎么反馈给你们？">如何反馈问题？</button>
+    </div>
+
+    <!-- 输入区 -->
+    <footer class="LNN_svc_foot">
+        <div class="LNN_input_bar">
+            <input class="LNN_svc_input" type="text" id="LNN_svcInput" placeholder="描述您的问题…" maxlength="500">
+            <button class="LNN_send_btn" id="LNN_svcSend" aria-label="发送">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+        <p class="LNN_svc_hint">由 AI 客服应答，复杂问题会转人工 · <a class="LNN_quicknav_a" href="nav.html">项目导航</a></p>
+    </footer>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="frontend/js/LNN_service.js"></script>
+</body>
+</html>
