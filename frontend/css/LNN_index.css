@@ -419,8 +419,48 @@ button { font-family: inherit; border: none; cursor: pointer; }
 .LNN_hot_t { font-size: 12px; font-weight: 700; color: #2b3c4e; }
 
 /* 页脚 */
-.LNN_pagefoot { text-align: center; font-size: 11px; color: #c0c0c0; padding: 14px 0 16px; }
+.LNN_pagefoot { text-align: center; font-size: 11px; color: #c0c0c0; padding: 14px 0 4px; }
+.LNN_pagefoot_sub { padding: 6px 0 16px; }
 .LNN_footlink { color: var(--LNN_blue); text-decoration: none; font-size: 11px; }
+
+/* 页脚登录/注册按钮 */
+.LNN_footbtns {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 6px 12px 2px;
+}
+
+.LNN_footbtn {
+    flex: 1 1 0;
+    max-width: 110px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 10px 0;
+    border-radius: 21px;
+    transition: transform .15s, box-shadow .25s, background .25s;
+}
+
+.LNN_footbtn_primary {
+    background: linear-gradient(135deg, #4a90e2 0%, #2e7ce6 100%);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(46, 124, 230, .35);
+}
+
+.LNN_footbtn_primary:hover { box-shadow: 0 8px 20px rgba(46, 124, 230, .5); }
+
+.LNN_footbtn_ghost {
+    background: #fff;
+    color: var(--LNN_blue);
+    border: 1.5px solid #9cc4f0;
+    box-shadow: 0 2px 8px rgba(46, 124, 230, .12);
+}
+
+.LNN_footbtn_ghost:hover { background: #eef4fc; }
+
+.LNN_footbtn:active { transform: scale(.95); }
 
 /* ---------- 底部导航（fixed，激活项蓝色胶囊） ---------- */
 .LNN_tabbar {
