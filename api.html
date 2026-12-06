@@ -1,0 +1,74 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-接口测试页（简易 Postman：21 个接口预设模板，发送请求并查看状态码/耗时/格式化响应）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>准点天气-接口测试 24002120324 李南诺</title>
+    <link rel="stylesheet" href="css/LNN_api.css">
+</head>
+<body>
+    <!-- 页头 -->
+    <header class="LNN_api_head">
+        <a class="LNN_api_back" href="index.html">‹ 返回首页</a>
+        <h1 class="LNN_api_title">接口测试台</h1>
+        <p class="LNN_api_sub">18 个后端接口 · 统一 {code, msg, data} 响应 · 实时查看状态码与耗时</p>
+    </header>
+
+    <div class="LNN_api_layout">
+        <!-- 左侧：接口列表 -->
+        <aside class="LNN_api_side">
+            <div class="LNN_api_side_head">接口列表</div>
+            <div id="LNN_apiGroupList"></div>
+        </aside>
+
+        <!-- 右侧：请求与响应 -->
+        <main class="LNN_api_main">
+            <!-- 请求行 -->
+            <div class="LNN_req_row">
+                <select class="LNN_req_method" id="LNN_reqMethod">
+                    <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+                </select>
+                <input class="LNN_req_url" id="LNN_reqUrl" placeholder="http://localhost:8324/api/..." spellcheck="false">
+                <button class="LNN_req_send" id="LNN_reqSend">发送</button>
+            </div>
+            <p class="LNN_req_desc" id="LNN_reqDesc"></p>
+
+            <!-- 请求选项 -->
+            <div class="LNN_req_opts">
+                <label class="LNN_req_opt"><input type="checkbox" id="LNN_authChk" checked> 携带登录 token（后台管理接口需登录，未带则演示 401）</label>
+                <span class="LNN_login_state" id="LNN_loginState"></span>
+            </div>
+
+            <!-- 请求体 / 上传文件 -->
+            <div class="LNN_body_wrap" id="LNN_bodyWrap">
+                <label class="LNN_body_label">请求参数（JSON body）</label>
+                <textarea class="LNN_body_input" id="LNN_reqBody" rows="6" spellcheck="false"></textarea>
+                <p class="LNN_body_err" id="LNN_bodyErr"></p>
+            </div>
+            <div class="LNN_upload_wrap LNN_hide" id="LNN_uploadWrap">
+                <label class="LNN_body_label">选择上传文件（doc/docx/pptx/pdf/txt，≤15MB）</label>
+                <input type="file" id="LNN_uploadFile" class="LNN_upload_input">
+            </div>
+
+            <!-- 响应区 -->
+            <div class="LNN_resp_wrap">
+                <div class="LNN_resp_head">
+                    <span>响应结果</span>
+                    <span class="LNN_resp_meta" id="LNN_respMeta"></span>
+                </div>
+                <pre class="LNN_resp_body" id="LNN_respBody">← 在左侧选择一个接口，点击「发送」查看响应</pre>
+            </div>
+        </main>
+    </div>
+
+    <!-- 全局提示 -->
+    <div class="LNN_toast" id="LNN_toast"></div>
+
+    <script src="js/LNN_api.js"></script>
+</body>
+</html>

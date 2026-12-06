@@ -1243,3 +1243,23 @@ LNN_app.delete('/api/lnn_admin_favorite/:id', LNN_requireAuth, async function (L
     console.log('[LNN_admin] 删除收藏 id=' + LNN_id);
     LNN_res.json({ code: 0, msg: '删除成功', data: null });
 });
+
+/**
+ * 功能：全局错误处理中间件（必须注册在全部路由之后）：把 multer 上传错误（文件过大等）
+ *       转为统一 JSON 响应，避免 Express 默认返回 HTML 500 页面导致前端 JSON.parse 失败
+ */
+LNN_app.use(function (LNN_err, LNN_req, LNN_res, LNN_next) {
+    if (LNN_err && (LNN_err.code === 'LIMIT_FILE_SIZE' || LNN_err.name === 'MulterError')) {
+        const LNN_msgMap = {
+            LIMIT_FILE_SIZE: '文件过大（超过 15MB），请压缩后再上传',
+            LIMIT_UNEXPECTED_FILE: '上传字段名不正确，请重新选择文件上传'
+        };
+        console.error('[LNN_server] 上传错误 ' + LNN_err.code + '：' + LNN_req.originalUrl);
+        return LNN_res.json({ code: 1, msg: LNN_msgMap[LNN_err.code] || '文件上传失败：' + LNN_err.message, data: null });
+    }
+    if (LNN_err) {
+        console.error('[LNN_server] 服务器异常：' + LNN_err.message);
+        return LNN_res.json({ code: 3, msg: '服务器异常：' + LNN_err.message, data: null });
+    }
+    LNN_next();
+});

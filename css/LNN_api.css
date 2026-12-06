@@ -1,0 +1,261 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-接口测试页样式（左接口列表 + 右请求/响应区，深蓝科技风）
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef1f6;
+    color: #2c3e50;
+    min-height: 100vh;
+}
+
+/* ---------- 页头 ---------- */
+.LNN_api_head {
+    background: linear-gradient(135deg, #1d3557, #2e5c9e);
+    color: #fff;
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.LNN_api_back { color: #b9cbeb; text-decoration: none; font-size: 14px; transition: color .2s; }
+.LNN_api_back:hover { color: #fff; }
+
+.LNN_api_title { font-size: 21px; }
+.LNN_api_sub { font-size: 12.5px; color: #9fb6d9; }
+
+/* ---------- 布局 ---------- */
+.LNN_api_layout { display: flex; gap: 16px; padding: 16px 20px; align-items: flex-start; }
+
+/* 左侧接口列表 */
+.LNN_api_side {
+    width: 250px;
+    flex-shrink: 0;
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 2px 10px rgba(29, 53, 87, .07);
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+}
+
+.LNN_api_side_head { font-size: 13px; color: #8296aa; padding: 4px 8px 10px; font-weight: 600; }
+
+.LNN_api_group { margin-bottom: 12px; }
+
+.LNN_api_group_t {
+    font-size: 12px;
+    color: #2e7ce6;
+    font-weight: 700;
+    padding: 6px 8px;
+    background: #eef4fd;
+    border-radius: 8px;
+    margin-bottom: 6px;
+}
+
+.LNN_api_item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: none;
+    background: none;
+    text-align: left;
+    font-size: 12.8px;
+    color: #42586e;
+    padding: 7px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.LNN_api_item:hover { background: #f4f7fb; }
+
+.LNN_api_item.LNN_api_on { background: linear-gradient(135deg, #4a90e2, #2e7ce6); color: #fff; font-weight: 600; }
+
+.LNN_api_m {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    flex-shrink: 0;
+}
+
+.LNN_m_GET { background: #e6f5ea; color: #219653; }
+.LNN_m_POST { background: #eaf1fd; color: #2e7ce6; }
+.LNN_m_PUT { background: #fdf3e6; color: #d98a1f; }
+.LNN_m_DELETE { background: #fdeaea; color: #d9461f; }
+
+.LNN_api_item.LNN_api_on .LNN_m_GET,
+.LNN_api_item.LNN_api_on .LNN_m_POST,
+.LNN_api_item.LNN_api_on .LNN_m_PUT,
+.LNN_api_item.LNN_api_on .LNN_m_DELETE { background: rgba(255, 255, 255, .25); color: #fff; }
+
+/* ---------- 请求区 ---------- */
+.LNN_api_main { flex: 1; min-width: 0; max-height: calc(100vh - 110px); overflow-y: auto; }
+
+.LNN_req_row { display: flex; gap: 10px; }
+
+.LNN_req_method {
+    border: none;
+    background: #1d3557;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 10px;
+    padding: 0 14px;
+    cursor: pointer;
+    outline: none;
+}
+
+.LNN_req_url {
+    flex: 1;
+    border: 1px solid #dbe3ec;
+    background: #fff;
+    border-radius: 10px;
+    font-size: 13.5px;
+    padding: 11px 14px;
+    outline: none;
+    font-family: Consolas, monospace;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.LNN_req_url:focus { border-color: #4a90e2; box-shadow: 0 0 0 3px rgba(74, 144, 226, .12); }
+
+.LNN_req_send {
+    border: none;
+    background: linear-gradient(135deg, #4a90e2, #2e7ce6);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 26px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity .25s, transform .15s;
+}
+
+.LNN_req_send:hover { opacity: .9; }
+.LNN_req_send:active { transform: scale(.97); }
+
+.LNN_req_desc { font-size: 12.5px; color: #8296aa; margin: 8px 2px 0; }
+
+/* 选项行 */
+.LNN_req_opts { display: flex; align-items: center; gap: 12px; margin: 10px 2px; flex-wrap: wrap; }
+
+.LNN_req_opt { font-size: 12.8px; color: #42586e; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.LNN_login_state { font-size: 12px; color: #219653; }
+.LNN_login_state.LNN_no_login { color: #d9461f; }
+
+/* 参数编辑 */
+.LNN_body_label { display: block; font-size: 12.5px; color: #6c8097; margin: 6px 2px; }
+
+.LNN_body_input {
+    width: 100%;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    font-size: 12.8px;
+    font-family: Consolas, monospace;
+    line-height: 1.7;
+    padding: 10px 12px;
+    outline: none;
+    resize: vertical;
+    transition: border-color .25s;
+    background: #fff;
+    color: #2c3e50;
+}
+
+.LNN_body_input:focus { border-color: #4a90e2; }
+
+.LNN_body_err { font-size: 12px; color: #e0342c; margin-top: 4px; min-height: 14px; }
+
+.LNN_upload_input {
+    width: 100%;
+    border: 1px dashed #b6c6da;
+    border-radius: 10px;
+    padding: 12px;
+    background: #fff;
+    font-size: 12.8px;
+    color: #42586e;
+}
+
+.LNN_hide { display: none; }
+
+/* ---------- 响应区 ---------- */
+.LNN_resp_wrap { margin-top: 14px; }
+
+.LNN_resp_head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d3557;
+    background: #e9eef6;
+    border-radius: 10px 10px 0 0;
+    padding: 9px 14px;
+}
+
+.LNN_resp_meta { font-size: 12px; font-weight: 400; color: #8296aa; display: flex; gap: 10px; align-items: center; }
+
+.LNN_status_badge {
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    color: #fff;
+}
+
+.LNN_status_ok { background: #219653; }
+.LNN_status_err { background: #e0342c; }
+
+.LNN_resp_body {
+    background: #14203a;
+    color: #c8d6ea;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    padding: 14px 16px;
+    border-radius: 0 0 10px 10px;
+    min-height: 220px;
+    max-height: 480px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* JSON 语法着色 */
+.LNN_j_key { color: #7cc4ff; }
+.LNN_j_str { color: #a8e6a3; }
+.LNN_j_num { color: #ffd28a; }
+.LNN_j_bool { color: #e693de; }
+.LNN_j_null { color: #8a97ad; }
+
+/* toast */
+.LNN_toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translate(-50%, -80px);
+    background: rgba(29, 53, 87, .92);
+    color: #fff;
+    font-size: 13.5px;
+    padding: 10px 22px;
+    border-radius: 22px;
+    transition: transform .3s ease;
+    z-index: 99;
+}
+
+.LNN_toast.LNN_show { transform: translate(-50%, 0); }
+
+@media (max-width: 860px) {
+    .LNN_api_layout { flex-direction: column; }
+    .LNN_api_side { width: 100%; max-height: 300px; }
+    .LNN_api_main { max-height: none; }
+}
