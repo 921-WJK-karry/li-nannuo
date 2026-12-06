@@ -1,0 +1,75 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-06 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-数据监控大屏（深色科技风全屏仪表盘：KPI 数字滚动、AQI Top10 条形图、天气/区域分布、AQI 仪表盘、最新用户动态，30 秒自动刷新）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>准点天气-数据监控大屏 24002120324 李南诺</title>
+    <link rel="stylesheet" href="css/LNN_dashboard.css">
+</head>
+<body>
+    <!-- 顶部标题栏 -->
+    <header class="LNN_ds_head">
+        <div class="LNN_ds_clock" id="LNN_dsClock">--:--:--</div>
+        <h1 class="LNN_ds_title">准点天气 · 数据监控大屏</h1>
+        <div class="LNN_ds_right">
+            <span class="LNN_ds_refresh" id="LNN_dsRefresh">30s 后刷新</span>
+            <a class="LNN_ds_admin" href="admin.html">返回后台管理</a>
+        </div>
+    </header>
+
+    <!-- KPI 指标卡片 -->
+    <section class="LNN_ds_kpis">
+        <div class="LNN_ds_kpi">
+            <p class="LNN_ds_kpi_num" id="LNN_kpiCity">0</p>
+            <p class="LNN_ds_kpi_label">覆盖城市</p>
+        </div>
+        <div class="LNN_ds_kpi">
+            <p class="LNN_ds_kpi_num" id="LNN_kpiUser">0</p>
+            <p class="LNN_ds_kpi_label">注册用户</p>
+        </div>
+        <div class="LNN_ds_kpi">
+            <p class="LNN_ds_kpi_num" id="LNN_kpiFav">0</p>
+            <p class="LNN_ds_kpi_label">城市收藏</p>
+        </div>
+        <div class="LNN_ds_kpi">
+            <p class="LNN_ds_kpi_num" id="LNN_kpiAqi">0</p>
+            <p class="LNN_ds_kpi_label">平均 AQI</p>
+        </div>
+    </section>
+
+    <!-- 图表区 -->
+    <section class="LNN_ds_grid">
+        <div class="LNN_ds_panel LNN_ds_panel_aqi">
+            <h2 class="LNN_ds_panel_t">AQI Top 10 城市</h2>
+            <div class="LNN_ds_chart" id="LNN_dsChartAqi"></div>
+        </div>
+        <div class="LNN_ds_panel LNN_ds_panel_gauge">
+            <h2 class="LNN_ds_panel_t">平均空气质量指数</h2>
+            <div class="LNN_ds_chart" id="LNN_dsChartGauge"></div>
+        </div>
+        <div class="LNN_ds_panel">
+            <h2 class="LNN_ds_panel_t">天气类型分布</h2>
+            <div class="LNN_ds_chart" id="LNN_dsChartWeather"></div>
+        </div>
+        <div class="LNN_ds_panel">
+            <h2 class="LNN_ds_panel_t">区域城市分布</h2>
+            <div class="LNN_ds_chart" id="LNN_dsChartRegion"></div>
+        </div>
+        <div class="LNN_ds_panel LNN_ds_panel_users">
+            <h2 class="LNN_ds_panel_t">最新注册用户</h2>
+            <ul class="LNN_ds_userlist" id="LNN_dsUserList"></ul>
+        </div>
+    </section>
+
+    <!-- 全局提示 -->
+    <div class="LNN_ds_toast" id="LNN_dsToast"></div>
+
+    <script src="js/echarts.min.js"></script>
+    <script src="js/LNN_dashboard.js"></script>
+</body>
+</html>
