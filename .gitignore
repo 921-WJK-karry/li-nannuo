@@ -5,7 +5,10 @@ node_modules/
 backend/.env
 
 # 用户通过页面上传的知识库文件（时间戳命名，个人文件不入库；种子文件除外）
-backend/kb/17[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
+backend/kb/17*
+backend/kb/18*
+backend/kb/19*
+backend/kb/2*
 
 # IDE 生成缓存
 .trae-html-share-packages/
