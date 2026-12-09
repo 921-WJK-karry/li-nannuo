@@ -77,11 +77,12 @@ function LNN_toast(LNN_msg) {
 function LNN_renderCalendar() {
     var LNN_grid = document.getElementById('LNN_daysGrid');
     var LNN_html = '';
+    var LNN_todayDate = new Date().getDate();   // 动态取系统日期，避免写死"今天"过期
     LNN_MONTH.forEach(function (LNN_d, LNN_i) {
         var LNN_cls = 'LNN_day_cell';
         if (LNN_d.out) { LNN_cls += ' LNN_out'; }
         if (LNN_d.weekend) { LNN_cls += ' LNN_weekend'; }
-        if (LNN_d.today) { LNN_cls += ' LNN_day_on'; }
+        if (!LNN_d.out && LNN_d.day === LNN_todayDate) { LNN_cls += ' LNN_day_on'; }
         var LNN_lunarCls = 'LNN_day_lunar';
         if (LNN_d.term) { LNN_lunarCls += ' LNN_term'; }
         if (LNN_d.festival) { LNN_lunarCls += ' LNN_festival'; }
