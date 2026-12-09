@@ -107,6 +107,30 @@ var LNN_PRESETS = [
           desc: '收藏管理列表：LEFT JOIN 联查用户名与城市名', body: '' },
         { name: '鉴权拦截演示', method: 'GET', url: '/api/lnn_admin_stat',
           desc: '★ 取消勾选"携带登录 token"再发送，观察 HTTP 401 统一拦截（评分项12）', body: '', noAuth: true }
+    ]},
+    { group: '错误流程演示（统一错误响应）', items: [
+        { name: '登录密码错误', method: 'POST', url: '/api/lnn_user_login', err: true,
+          desc: '预期返回 code=2「用户名或密码错误」——对照上一组"用户登录"的正确流程', body: '{\n  "username": "zhangwei",\n  "password": "wrongpass123"\n}' },
+        { name: '登录参数为空', method: 'POST', url: '/api/lnn_user_login', err: true,
+          desc: '预期返回 code=1「用户名不能为空」——服务端参数校验', body: '{\n  "username": "",\n  "password": ""\n}' },
+        { name: '注册弱密码', method: 'POST', url: '/api/lnn_user_register', err: true,
+          desc: '预期返回 code=1「密码须为 6~20 位且同时包含字母和数字」', body: '{\n  "username": "qaweak01",\n  "password": "123",\n  "nickname": "弱密码测试"\n}' },
+        { name: '注册用户名重复', method: 'POST', url: '/api/lnn_user_register', err: true,
+          desc: '预期返回 code=2「用户名已被注册」——zhangwei 是已存在的种子用户', body: '{\n  "username": "zhangwei",\n  "password": "abc12345",\n  "nickname": "重复测试"\n}' },
+        { name: '数据库密码错误', method: 'POST', url: '/api/lnn_database_connect', err: true,
+          desc: '预期返回 code=2 + errCode「ER_ACCESS_DENIED_ERROR」——对照正确流程 root/root', body: '{\n  "username": "root",\n  "password": "wrong-password"\n}' },
+        { name: 'AI 聊天空消息', method: 'POST', url: '/api/lnn_ai_chat', err: true,
+          desc: '预期返回 code=1「messages 不能为空」', body: '{\n  "messages": []\n}' },
+        { name: '城市详情不存在', method: 'GET', url: '/api/lnn_city_detail?city=不存在城市xyz', err: true,
+          desc: '预期返回 code=2「城市不存在：不存在城市xyz」——对照正确流程 ?city=大连', body: '' },
+        { name: '图像类型非法', method: 'POST', url: '/api/lnn_vision_describe', err: true,
+          desc: '预期返回 code=1「请上传 png/jpg/webp/gif 图片」——传了 text/html 类型', body: '{\n  "image": "data:text/html;base64,PGgxPjwvaDE+"\n}' },
+        { name: '音频类型非法', method: 'POST', url: '/api/lnn_asr_transcribe', err: true,
+          desc: '预期返回 code=1「请上传 wav/mp3/m4a/webm/ogg 音频」——audio 不是 dataURL', body: '{\n  "audio": "not-a-dataurl"\n}' },
+        { name: '删除不存在的城市', method: 'DELETE', url: '/api/lnn_admin_city/9999', err: true,
+          desc: '预期返回 code=2「城市不存在」（需登录 token）——对照正确流程：先新增再删除', body: '' },
+        { name: '未登录访问后台', method: 'GET', url: '/api/lnn_admin_stat', err: true,
+          desc: '预期返回 HTTP 401 + code=401「未登录或登录已失效」——已自动取消 token 勾选', body: '', noAuth: true }
     ]}
 ];
 
@@ -140,7 +164,8 @@ function LNN_renderGroupList() {
         LNN_html += '<div class="LNN_api_group"><div class="LNN_api_group_t">' + LNN_g.group + '</div>';
         LNN_g.items.forEach(function (LNN_p, LNN_pi) {
             LNN_html += '<button class="LNN_api_item" data-g="' + LNN_gi + '" data-i="' + LNN_pi + '">' +
-                '<span class="LNN_api_m LNN_m_' + LNN_p.method + '">' + LNN_p.method + '</span>' + LNN_p.name + '</button>';
+                '<span class="LNN_api_m LNN_m_' + LNN_p.method + '">' + LNN_p.method + '</span>' + LNN_p.name +
+                (LNN_p.err ? '<span class="LNN_err_tag">错</span>' : '') + '</button>';
         });
         LNN_html += '</div>';
     });

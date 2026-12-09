@@ -97,6 +97,20 @@ body {
 .LNN_api_item.LNN_api_on .LNN_m_PUT,
 .LNN_api_item.LNN_api_on .LNN_m_DELETE { background: rgba(255, 255, 255, .25); color: #fff; }
 
+/* 错误流程标记（红点"错"） */
+.LNN_err_tag {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    color: #e0342c;
+    background: #fdeaea;
+    border-radius: 4px;
+    padding: 1px 5px;
+    flex-shrink: 0;
+}
+
+.LNN_api_item.LNN_api_on .LNN_err_tag { color: #fff; background: rgba(255, 255, 255, .25); }
+
 /* ---------- 请求区 ---------- */
 .LNN_api_main { flex: 1; min-width: 0; max-height: calc(100vh - 110px); overflow-y: auto; }
 
