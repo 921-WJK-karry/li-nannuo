@@ -16,3 +16,6 @@ backend/kb/2*
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 用户上传的知识库个人文档（不入库）
+backend/kb/网上支付与安全-大作业要求.docx
