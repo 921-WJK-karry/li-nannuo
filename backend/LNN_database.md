@@ -477,3 +477,52 @@ INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (1, 
 ```
 
 > 说明：lnn_user / LNN_kb_file / LNN_kb_chunk 三张表由 backend/server.js 启动时自动建表并插入种子数据（lnn_user 8 个账号密码均为 123456 的 bcrypt 哈希，kb 种子文件位于 backend/kb/）；完整数据库导出文件见同目录 24002120324-linannuo.sql（mysqldump，可 source 一键重建含全部测试数据）。
+
+
+## 记录 8（2026-12-10 | GLM-5.3-Flash）：首页预报两张表
+
+```sql
+CREATE TABLE IF NOT EXISTS LNN_hourly_forecast (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_city_id INT NOT NULL,
+  LNN_hour_label VARCHAR(10) NOT NULL,
+  LNN_weather_text VARCHAR(20) NOT NULL,
+  LNN_temp INT NOT NULL,
+  LNN_icon VARCHAR(20) NOT NULL,
+  LNN_is_now TINYINT(1) DEFAULT 0,
+  LNN_sort INT DEFAULT 0,
+  INDEX idx_hcity (LNN_city_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS LNN_daily_forecast (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_city_id INT NOT NULL,
+  LNN_forecast_date DATE NOT NULL,
+  LNN_week_label VARCHAR(10) NOT NULL,
+  LNN_day_text VARCHAR(20) NOT NULL,
+  LNN_night_text VARCHAR(20) NOT NULL,
+  LNN_temp_low INT NOT NULL,
+  LNN_temp_high INT NOT NULL,
+  LNN_icon VARCHAR(20) NOT NULL,
+  LNN_aqi INT DEFAULT 50,
+  INDEX idx_dcity (LNN_city_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+### 测试数据（大连=1 / 北京=6 / 上海=10，逐小时 24 条、15 日 45 条）
+
+```sql
+-- 逐小时示例（大连 8 条，其余两城同构）
+INSERT INTO LNN_hourly_forecast (LNN_city_id,LNN_hour_label,LNN_weather_text,LNN_temp,LNN_icon,LNN_is_now,LNN_sort) VALUES
+ (1,'13:00','多云',6,'🌤️',0,0),(1,'现在','多云',6,'🌤️',1,1),(1,'15:00','多云',6,'🌤️',0,2),(1,'16:00','多云',4,'🌤️',0,3),
+ (1,'17:00','多云',4,'🌤️',0,4),(1,'18:00','小雨',4,'🌧️',0,5),(1,'19:00','小雨',4,'🌧️',0,6),(1,'20:00','小雨',4,'🌧️',0,7);
+
+-- 15 日示例（大连 昨天~今天，其余 13 天与另两城同构，日期 2026-12-09 ~ 2026-12-23）
+INSERT INTO LNN_daily_forecast (LNN_city_id,LNN_forecast_date,LNN_week_label,LNN_day_text,LNN_night_text,LNN_temp_low,LNN_temp_high,LNN_icon,LNN_aqi) VALUES
+ (1,'2026-12-09','昨天','晴','晴',-1,8,'☀️',47),
+ (1,'2026-12-10','今天','多云','多云',2,10,'🌤️',54);
+```
+
+> 说明：两张表支持首页逐小时/15 日预报真实接口（/api/lnn_hourly_forecast、/api/lnn_daily_forecast）；
+> 未入库城市由后端按 LNN_city 当前天气推算，三级兜底（数据库→推算→前端本地模拟）。
+> 完整 69 条种子数据见 backend/24002120324-linannuo.sql。

@@ -906,6 +906,90 @@ LNN_app.get('/api/lnn_city_detail', async function (LNN_req, LNN_res) {
     }
 });
 
+/* ==================== 首页预报模块：逐小时 / 15日（数据存 MySQL，无数据城市按城市表推算） ==================== */
+
+/**
+ * 功能：emoji 图标映射（天气文本 → 数据库图标），供推算回退使用
+ */
+function LNN_weatherIcon(LNN_text) {
+    const LNN_t = String(LNN_text).replace(/小|中|大|转/g, '');
+    const LNN_map = { '晴': '☀️', '多云': '🌤️', '阴': '☁️', '雨': '🌧️', '雪': '🌨️' };
+    for (const LNN_k in LNN_map) { if (LNN_t.indexOf(LNN_k) > -1) { return LNN_map[LNN_k]; } }
+    return '🌤️';
+}
+
+/**
+ * 功能：逐小时预报接口：优先读 LNN_hourly_forecast 表，无数据城市按 LNN_city 当前天气推算 8 个时段
+ * 路由：GET /api/lnn_hourly_forecast?city=大连
+ */
+LNN_app.get('/api/lnn_hourly_forecast', async function (LNN_req, LNN_res) {
+    const LNN_name = String(LNN_req.query.city || '大连').trim();
+    try {
+        const [LNN_city] = await LNN_pool.query('SELECT * FROM LNN_city WHERE LNN_name = ? LIMIT 1', [decodeURIComponent(LNN_name)]);
+        if (!LNN_city.length) { return LNN_res.json({ code: 2, msg: '城市不存在：' + LNN_name, data: null }); }
+        const LNN_cid = LNN_city[0].LNN_id;
+        let [LNN_rows] = await LNN_pool.query('SELECT LNN_hour_label, LNN_weather_text, LNN_temp, LNN_icon, LNN_is_now FROM LNN_hourly_forecast WHERE LNN_city_id = ? ORDER BY LNN_sort ASC', [LNN_cid]);
+        let LNN_src = '数据库';
+        if (!LNN_rows.length) {
+            // 推算回退：按城市当前天气/温度生成 8 个时段（过去1 + 现在 + 未来6）
+            LNN_src = '推算';
+            const LNN_w = String(LNN_city[0].LNN_weather || '多云');
+            const LNN_day = LNN_w.split('转')[0], LNN_night = LNN_w.split('转')[1] || LNN_day;
+            const LNN_base = Math.round((LNN_city[0].LNN_low + LNN_city[0].LNN_high) / 2);
+            const LNN_hours = ['13:00', '现在', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
+            LNN_rows = LNN_hours.map(function (LNN_h, LNN_i) {
+                return { LNN_hour_label: LNN_h, LNN_weather_text: LNN_i >= 5 ? LNN_night : LNN_day, LNN_temp: LNN_base + (LNN_i < 3 ? 1 : -1), LNN_icon: LNN_weatherIcon(LNN_i >= 5 ? LNN_night : LNN_day), LNN_is_now: LNN_h === '现在' ? 1 : 0 };
+            });
+        }
+        console.log('[LNN_forecast] 逐小时：' + LNN_name + '（' + LNN_rows.length + ' 条，来源 ' + LNN_src + '）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_rows });
+    } catch (LNN_e) {
+        console.error('[LNN_forecast] 逐小时接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '逐小时查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：15 日预报接口：优先读 LNN_daily_forecast 表（昨天起 15 天），无数据城市按 LNN_city 推算
+ * 路由：GET /api/lnn_daily_forecast?city=大连
+ */
+LNN_app.get('/api/lnn_daily_forecast', async function (LNN_req, LNN_res) {
+    const LNN_name = String(LNN_req.query.city || '大连').trim();
+    try {
+        const [LNN_city] = await LNN_pool.query('SELECT * FROM LNN_city WHERE LNN_name = ? LIMIT 1', [decodeURIComponent(LNN_name)]);
+        if (!LNN_city.length) { return LNN_res.json({ code: 2, msg: '城市不存在：' + LNN_name, data: null }); }
+        const LNN_cid = LNN_city[0].LNN_id;
+        let [LNN_rows] = await LNN_pool.query("SELECT DATE_FORMAT(LNN_forecast_date, '%Y-%m-%d') AS LNN_forecast_date, LNN_week_label, LNN_day_text, LNN_night_text, LNN_temp_low, LNN_temp_high, LNN_icon FROM LNN_daily_forecast WHERE LNN_city_id = ? ORDER BY LNN_forecast_date ASC", [LNN_cid]);
+        let LNN_src = '数据库';
+        if (!LNN_rows.length) {
+            // 推算回退：从昨天起 15 天，天气按晴/多云/阴/小雪轮换，温度围绕城市温度上下浮动
+            LNN_src = '推算';
+            const LNN_lo0 = LNN_city[0].LNN_low, LNN_hi0 = LNN_city[0].LNN_high;
+            const LNN_wlist = ['多云', '晴', '多云转阴', '阴', '小雪', '多云转晴', '晴', '多云', '小雨', '多云', '阴', '晴', '多云转阴', '小雪', '晴'];
+            LNN_rows = [];
+            for (let LNN_d = 0; LNN_d < 15; LNN_d++) {
+                const LNN_date = new Date(Date.now() + (LNN_d - 1) * 86400000);
+                const LNN_iso = LNN_date.toISOString().slice(0, 10);
+                const LNN_wd = LNN_date.getDay();
+                LNN_rows.push({
+                    LNN_forecast_date: LNN_iso,
+                    LNN_week_label: LNN_d === 0 ? '昨天' : LNN_d === 1 ? '今天' : LNN_d === 2 ? '明天' : '周' + '日一二三四五六'[LNN_wd],
+                    LNN_day_text: LNN_wlist[LNN_d].split('转')[0],
+                    LNN_night_text: LNN_wlist[LNN_d].split('转')[1] || LNN_wlist[LNN_d].split('转')[0],
+                    LNN_temp_low: LNN_lo0 + (LNN_d % 4) - 1,
+                    LNN_temp_high: LNN_hi0 + (LNN_d % 3),
+                    LNN_icon: LNN_weatherIcon(LNN_wlist[LNN_d])
+                });
+            }
+        }
+        console.log('[LNN_forecast] 15日：' + LNN_name + '（' + LNN_rows.length + ' 天，来源 ' + LNN_src + '）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_rows });
+    } catch (LNN_e) {
+        console.error('[LNN_forecast] 15日接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '15日查询失败：' + LNN_e.message, data: null });
+    }
+});
+
 /* ==================== 后台管理模块：鉴权拦截(401) + 仪表盘统计 + 3 实体 CRUD（评分项12/13） ==================== */
 
 /**

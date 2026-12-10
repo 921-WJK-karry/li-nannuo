@@ -301,3 +301,34 @@
 - 说明：3 个实体均具备 列表+搜索+分页+新增+编辑+删除（评分项12）；已用 curl 实测增删改查与 401 拦截全部通过
 - 对应页面：admin.html（仪表盘 + 3 实体管理，ECharts 本地引入）
 - 修改时间：2026-12-04
+
+
+---
+
+## 2026-12-10 首页预报接口（GLM-5.3-Flash）
+
+### 24. GET /api/lnn_hourly_forecast?city=大连（逐小时预报）
+- 请求参数：`city` 城市名（URL 编码，缺省"大连"）
+- 成功响应（8 条，来源 LNN_hourly_forecast 表）：
+
+```json
+{ "code": 0, "msg": "ok", "data": [
+  { "LNN_hour_label": "13:00", "LNN_weather_text": "多云", "LNN_temp": 6, "LNN_icon": "🌤️", "LNN_is_now": 0 },
+  { "LNN_hour_label": "现在", "LNN_weather_text": "多云", "LNN_temp": 6, "LNN_icon": "🌤️", "LNN_is_now": 1 } ] }
+```
+
+- 失败响应：`{"code":2,"msg":"城市不存在：xxx","data":null}`
+- 说明：表内无数据的城市按 LNN_city 当前天气自动推算 8 个时段（服务端日志标注来源"推算"）
+- 修改时间：2026-12-10
+
+### 25. GET /api/lnn_daily_forecast?city=大连（15 日预报）
+- 成功响应（15 天，昨天起）：
+
+```json
+{ "code": 0, "msg": "ok", "data": [
+  { "LNN_forecast_date": "2026-12-09", "LNN_week_label": "昨天", "LNN_day_text": "晴", "LNN_night_text": "晴", "LNN_temp_low": -1, "LNN_temp_high": 8, "LNN_icon": "☀️" } ] }
+```
+
+- 说明：日期经 DATE_FORMAT 输出避免 ISO 时区偏移；无数据城市推算回退；首页 index.js 改调本接口，
+  失败时保留本地模拟数据三级兜底，趋势图改用接口返回的真实数据绘制
+- 修改时间：2026-12-10

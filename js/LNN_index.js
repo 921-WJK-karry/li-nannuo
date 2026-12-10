@@ -197,47 +197,63 @@ function LNN_renderHot(LNN_list) {
     });
 }
 
+// LNN 当前生效的 15 日数据（接口成功后替换为数据库真实数据，供趋势图使用）
+var LNN_dailyData = LNN_MOCK.daily;
+
 /**
- * 功能：加载逐小时与每日预报（优先 Supabase 接口，失败回退本地模拟数据）
+ * 功能：加载逐小时与每日预报（调用本地 MySQL 后端接口，失败回退本地模拟数据）
  */
 function LNN_loadWeather() {
-    var LNN_cityId = localStorage.getItem('LNN_cityId') || '1';
-    LNN_apiGet('lnn_hourly_forecast', '?select=*&city_id=eq.' + LNN_cityId + '&order=id.asc')
+    var LNN_city = localStorage.getItem('LNN_cityId') || '大连';
+    fetch('/api/lnn_hourly_forecast?city=' + encodeURIComponent(LNN_city))
+        .then(function (LNN_r) { return LNN_r.json(); })
         .then(function (LNN_res) {
             if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
+                console.log('[LNN_index] 逐小时接口返回 ' + LNN_res.data.length + ' 条（' + LNN_city + '）');
                 LNN_renderHourly(LNN_res.data.map(function (LNN_d, LNN_i) {
                     return {
-                        hour_label: LNN_d.hour_label,
-                        weather_text: LNN_d.weather_text,
-                        temp: LNN_d.temp,
-                        icon: LNN_mapIcon(LNN_d.icon),
-                        is_now: LNN_d.is_now,
+                        hour_label: LNN_d.LNN_hour_label,
+                        weather_text: LNN_d.LNN_weather_text,
+                        temp: LNN_d.LNN_temp,
+                        icon: LNN_mapIcon(LNN_d.LNN_icon),
+                        is_now: !!LNN_d.LNN_is_now,
                         past: LNN_i === 0
                     };
                 }));
             } else {
-                console.log('[LNN_index] 逐小时接口无数据，使用本地模拟数据');
+                console.log('[LNN_index] 逐小时接口无数据(' + (LNN_res.msg || '') + ')，使用本地模拟数据');
                 LNN_renderHourly(LNN_MOCK.hourly);
             }
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_index] 逐小时接口请求失败：' + LNN_e.message + '，使用本地模拟数据');
+            LNN_renderHourly(LNN_MOCK.hourly);
         });
-    LNN_apiGet('lnn_daily_forecast', '?select=*&city_id=eq.' + LNN_cityId + '&order=forecast_date.asc')
+    fetch('/api/lnn_daily_forecast?city=' + encodeURIComponent(LNN_city))
+        .then(function (LNN_r) { return LNN_r.json(); })
         .then(function (LNN_res) {
             if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
-                LNN_renderDaily(LNN_res.data.map(function (LNN_d) {
-                    var LNN_arr = (LNN_d.forecast_date || '').split('-');
+                console.log('[LNN_index] 15日接口返回 ' + LNN_res.data.length + ' 天（' + LNN_city + '）');
+                LNN_dailyData = LNN_res.data.map(function (LNN_d) {
+                    var LNN_arr = (LNN_d.LNN_forecast_date || '').split('-');
                     return {
-                        week_label: LNN_d.week_label,
+                        week_label: LNN_d.LNN_week_label,
                         date_label: LNN_arr.length === 3 ? LNN_arr[1] + '/' + LNN_arr[2] : '',
-                        icon: LNN_mapIcon(LNN_d.icon),
-                        weather: LNN_d.day_text + '转' + LNN_d.night_text,
-                        temp: LNN_d.temp_low + '~' + LNN_d.temp_high + '°',
-                        gray: LNN_d.week_label === '昨天'
+                        icon: LNN_mapIcon(LNN_d.LNN_icon),
+                        weather: LNN_d.LNN_day_text + (LNN_d.LNN_night_text !== LNN_d.LNN_day_text ? '转' + LNN_d.LNN_night_text : ''),
+                        temp: LNN_d.LNN_temp_low + '~' + LNN_d.LNN_temp_high + '°',
+                        gray: LNN_d.LNN_week_label === '昨天'
                     };
-                }));
+                });
+                LNN_renderDaily(LNN_dailyData);
             } else {
-                console.log('[LNN_index] 每日接口无数据，使用本地模拟数据');
+                console.log('[LNN_index] 15日接口无数据(' + (LNN_res.msg || '') + ')，使用本地模拟数据');
                 LNN_renderDaily(LNN_MOCK.daily);
             }
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_index] 15日接口请求失败：' + LNN_e.message + '，使用本地模拟数据');
+            LNN_renderDaily(LNN_MOCK.daily);
         });
 }
 
@@ -275,7 +291,7 @@ function LNN_drawTrend() {
     var LNN_ctx = LNN_cvs.getContext('2d');
     var LNN_w = LNN_cvs.width, LNN_h = LNN_cvs.height;
     LNN_ctx.clearRect(0, 0, LNN_w, LNN_h);
-    var LNN_days = LNN_MOCK.daily;
+    var LNN_days = LNN_dailyData;
     var LNN_stepX = LNN_w / (LNN_days.length + 1);
     var LNN_hi = [], LNN_lo = [];
     LNN_days.forEach(function (LNN_d, LNN_i) {
