@@ -518,3 +518,13 @@
 > 为什么首页控制台显示"尚未配置 Supabase anon key 使用本地模拟数据"/为什么没有数据 → 确认方案后：按方案把首页逐小时/15日预报接到本地 MySQL 真实接口。建 LNN_hourly_forecast、LNN_daily_forecast 两表并插入大连/北京/上海种子数据，新增 GET /api/lnn_hourly_forecast 与 GET /api/lnn_daily_forecast（无数据城市按 LNN_city 推算回退），index.js 改调本地后端并保留本地模拟三级兜底，趋势图改用接口真实数据绘制
 
 ---
+
+
+## 记录 53
+- **时间**：2026-12-10
+- **模型**：GLM-5.3-Flash
+- **提示词内容**：
+
+> 帮我把万年历，空气质量，设置也接口（建 LNN_calendar/LNN_air_quality/LNN_user_setting 三张表并插入种子数据，新增月历/空气质量/设置读写四个接口，三页 JS 改调本地后端保留本地兜底，设置开关状态入库跨设备保持，空气接口加城市级大连兜底）
+
+---

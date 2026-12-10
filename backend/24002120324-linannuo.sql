@@ -16,6 +16,76 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `lnn_air_quality`
+--
+
+DROP TABLE IF EXISTS `lnn_air_quality`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `lnn_air_quality` (
+  `LNN_id` int NOT NULL AUTO_INCREMENT,
+  `LNN_city_id` int NOT NULL,
+  `LNN_record_date` date NOT NULL,
+  `LNN_day_label` varchar(10) NOT NULL,
+  `LNN_aqi` int NOT NULL,
+  `LNN_level_text` varchar(10) NOT NULL,
+  `LNN_pm25` int DEFAULT '0',
+  `LNN_pm10` int DEFAULT '0',
+  `LNN_so2` int DEFAULT '0',
+  `LNN_no2` int DEFAULT '0',
+  `LNN_co` int DEFAULT '0',
+  `LNN_o3` int DEFAULT '0',
+  PRIMARY KEY (`LNN_id`),
+  KEY `idx_acity` (`LNN_city_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `lnn_air_quality`
+--
+
+LOCK TABLES `lnn_air_quality` WRITE;
+/*!40000 ALTER TABLE `lnn_air_quality` DISABLE KEYS */;
+INSERT INTO `lnn_air_quality` VALUES (1,1,'2026-12-10','今天',80,'良',50,77,8,20,2,66),(2,1,'2026-12-11','明天',62,'良',0,0,0,0,0,0),(3,1,'2026-12-12','后天',55,'良',0,0,0,0,0,0),(4,1,'2026-12-13','第4天',71,'良',0,0,0,0,0,0),(5,1,'2026-12-14','第5天',93,'良',0,0,0,0,0,0),(6,1,'2026-12-15','第6天',48,'优',0,0,0,0,0,0),(7,1,'2026-12-16','第7天',39,'优',0,0,0,0,0,0),(8,6,'2026-12-10','今天',120,'轻度',74,115,8,30,2,98),(9,6,'2026-12-11','明天',95,'良',0,0,0,0,0,0),(10,6,'2026-12-12','后天',88,'良',0,0,0,0,0,0),(11,6,'2026-12-13','第4天',102,'轻度',0,0,0,0,0,0),(12,6,'2026-12-14','第5天',76,'良',0,0,0,0,0,0),(13,6,'2026-12-15','第6天',84,'良',0,0,0,0,0,0),(14,6,'2026-12-16','第7天',68,'良',0,0,0,0,0,0),(15,10,'2026-12-10','今天',55,'良',34,53,8,14,2,45),(16,10,'2026-12-11','明天',60,'良',0,0,0,0,0,0),(17,10,'2026-12-12','后天',48,'优',0,0,0,0,0,0),(18,10,'2026-12-13','第4天',66,'良',0,0,0,0,0,0),(19,10,'2026-12-14','第5天',72,'良',0,0,0,0,0,0),(20,10,'2026-12-15','第6天',51,'良',0,0,0,0,0,0),(21,10,'2026-12-16','第7天',44,'优',0,0,0,0,0,0);
+/*!40000 ALTER TABLE `lnn_air_quality` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `lnn_calendar`
+--
+
+DROP TABLE IF EXISTS `lnn_calendar`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `lnn_calendar` (
+  `LNN_id` int NOT NULL AUTO_INCREMENT,
+  `LNN_solar_date` date NOT NULL,
+  `LNN_day` int NOT NULL,
+  `LNN_month_tag` char(7) NOT NULL,
+  `LNN_lunar_text` varchar(20) NOT NULL,
+  `LNN_weekend` tinyint(1) DEFAULT '0',
+  `LNN_term` tinyint(1) DEFAULT '0',
+  `LNN_festival` tinyint(1) DEFAULT '0',
+  `LNN_rest` tinyint(1) DEFAULT '0',
+  `LNN_out` tinyint(1) DEFAULT '0',
+  `LNN_yi` varchar(120) DEFAULT '',
+  `LNN_ji` varchar(120) DEFAULT '',
+  PRIMARY KEY (`LNN_id`),
+  UNIQUE KEY `uk_date` (`LNN_solar_date`)
+) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `lnn_calendar`
+--
+
+LOCK TABLES `lnn_calendar` WRITE;
+/*!40000 ALTER TABLE `lnn_calendar` DISABLE KEYS */;
+INSERT INTO `lnn_calendar` VALUES (1,'2026-11-29',29,'2026-11','廿一',1,0,0,0,1,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(2,'2026-11-30',30,'2026-11','廿二',0,0,0,0,1,'出行 打扫 会亲友 沐浴','诸事不宜'),(3,'2026-12-01',1,'2026-12','廿三',0,0,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(4,'2026-12-02',2,'2026-12','廿四',0,0,0,0,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(5,'2026-12-03',3,'2026-12','廿五',0,0,0,0,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠'),(6,'2026-12-04',4,'2026-12','廿六',0,0,0,0,0,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(7,'2026-12-05',5,'2026-12','廿七',1,0,0,0,0,'出行 打扫 会亲友 沐浴','诸事不宜'),(8,'2026-12-06',6,'2026-12','廿八',1,0,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(9,'2026-12-07',7,'2026-12','大雪',0,1,0,0,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(10,'2026-12-08',8,'2026-12','三十',0,0,0,0,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠'),(11,'2026-12-09',9,'2026-12','冬月',0,0,0,0,0,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(12,'2026-12-10',10,'2026-12','初二',0,0,0,0,0,'出行 打扫 会亲友 沐浴','诸事不宜'),(13,'2026-12-11',11,'2026-12','初三',0,0,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(14,'2026-12-12',12,'2026-12','初四',1,0,0,0,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(15,'2026-12-13',13,'2026-12','初五',1,0,0,0,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠'),(16,'2026-12-14',14,'2026-12','初六',0,0,0,0,0,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(17,'2026-12-15',15,'2026-12','初七',0,0,0,0,0,'出行 打扫 会亲友 沐浴','诸事不宜'),(18,'2026-12-16',16,'2026-12','初八',0,0,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(19,'2026-12-17',17,'2026-12','初九',0,0,0,0,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(20,'2026-12-18',18,'2026-12','初十',0,0,0,0,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠'),(21,'2026-12-19',19,'2026-12','十一',1,0,0,0,0,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(22,'2026-12-20',20,'2026-12','十二',1,0,0,0,0,'出行 打扫 会亲友 沐浴','诸事不宜'),(23,'2026-12-21',21,'2026-12','十三',0,0,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(24,'2026-12-22',22,'2026-12','冬至',0,1,0,0,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(25,'2026-12-23',23,'2026-12','十五',0,0,0,0,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠'),(26,'2026-12-24',24,'2026-12','平安夜',0,0,1,0,0,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(27,'2026-12-25',25,'2026-12','圣诞节',0,0,1,0,0,'出行 打扫 会亲友 沐浴','诸事不宜'),(28,'2026-12-26',26,'2026-12','十八',1,0,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(29,'2026-12-27',27,'2026-12','十九',1,0,0,0,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(30,'2026-12-28',28,'2026-12','二十',0,0,0,0,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠'),(31,'2026-12-29',29,'2026-12','廿一',0,0,0,0,0,'嫁娶 造车器 出行 会亲友 移徙 入宅 修造','开市 纳采 造庙 安床 开渠 安葬'),(32,'2026-12-30',30,'2026-12','廿二',0,0,0,0,0,'出行 打扫 会亲友 沐浴','诸事不宜'),(33,'2026-12-31',31,'2026-12','二九',0,0,1,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),(34,'2027-01-01',1,'2027-01','元旦',0,0,1,1,0,'动土 破屋 拆卸 安床','开市 出行 掘井'),(35,'2027-01-02',2,'2027-01','廿五',0,0,0,1,0,'进补 祭祀 会亲友 安床','动土 栽种 开渠');
+/*!40000 ALTER TABLE `lnn_calendar` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `lnn_city`
 --
 
@@ -236,6 +306,33 @@ LOCK TABLES `lnn_user` WRITE;
 INSERT INTO `lnn_user` VALUES (1,'zhangwei','$2b$10$cozdgN04TLjX4sC3C52LGOQ0Ju3f739B20iWUBkn5RmTx2tzBMTmK','张伟','13800001001','zhangwei@example.com','2026-12-04 15:42:16'),(2,'wangfang','$2b$10$zQPFt7fudGGCzPy3QNEb0Oq/DcgY.T78xjhJOC9KsK8.qbXLC/gei','王芳','13800001002','wangfang@example.com','2026-12-04 15:42:16'),(3,'lilei','$2b$10$510dBW8joRMvumdk9VjY4uqLwaxXYsXkHriGb.yfp5S2KoEwrU0ZC','李雷','13800001003','lilei@example.com','2026-12-04 15:42:16'),(4,'chenjing','$2b$10$KYShyekTAnKzhcHtYhFgJeu3xcF6buUBzKdotAk5ls.2m8hX3EtSS','陈静','13800001004','chenjing@example.com','2026-12-04 15:42:16'),(5,'liuyang','$2b$10$xFuBv3W34xQp64ORagv8LuKPYDD5qEt7jVKotnlbrZxZrocinXX1C','刘洋','13800001005','liuyang@example.com','2026-12-04 15:42:16'),(6,'zhaomin','$2b$10$zdMPj0lRroDu9UMNfpJt5.Hp8lOglNuYb57Xf3m0pXMriY/PGxYYq','赵敏','13800001006','zhaomin@example.com','2026-12-04 15:42:16'),(7,'sunqiang','$2b$10$o8yH78AwunDNlkEhQ4E8XeRpq64N6sxmMYS9IxAPEHxfpG1g7YUcC','孙强','13800001007','sunqiang@example.com','2026-12-04 15:42:16'),(8,'zhouyan','$2b$10$hTQGgCQGOuGxzkepczLjZu5WYTa9UnNzBYhvIu8EerchZVldzpTxq','周燕','13800001008','zhouyan@example.com','2026-12-04 15:42:16'),(11,'KARRY','$2b$10$IfruTBvzGYNSdofMDVNZT.rfefsLCS0idyBpp2zERFV8e4MhEt.6i','小螃蟹',NULL,NULL,'2026-12-06 14:59:22');
 /*!40000 ALTER TABLE `lnn_user` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `lnn_user_setting`
+--
+
+DROP TABLE IF EXISTS `lnn_user_setting`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `lnn_user_setting` (
+  `LNN_id` int NOT NULL AUTO_INCREMENT,
+  `LNN_username` varchar(30) NOT NULL,
+  `LNN_air_notify` tinyint(1) DEFAULT '1',
+  `LNN_update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`LNN_id`),
+  UNIQUE KEY `LNN_username` (`LNN_username`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `lnn_user_setting`
+--
+
+LOCK TABLES `lnn_user_setting` WRITE;
+/*!40000 ALTER TABLE `lnn_user_setting` DISABLE KEYS */;
+INSERT INTO `lnn_user_setting` VALUES (1,'zhangwei',0,'2026-12-10 16:05:14'),(2,'guest',1,'2026-12-10 16:07:55');
+/*!40000 ALTER TABLE `lnn_user_setting` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -246,4 +343,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-10 15:44:17
+-- Dump completed on 2026-12-10 16:08:29

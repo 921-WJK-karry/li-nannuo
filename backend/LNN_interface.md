@@ -332,3 +332,38 @@
 - 说明：日期经 DATE_FORMAT 输出避免 ISO 时区偏移；无数据城市推算回退；首页 index.js 改调本接口，
   失败时保留本地模拟数据三级兜底，趋势图改用接口返回的真实数据绘制
 - 修改时间：2026-12-10
+
+
+---
+
+## 2026-12-10 万年历/空气质量/设置 接口（GLM-5.3-Flash）
+
+### 26. GET /api/lnn_calendar?month=2026-12（万年历月历）
+- 请求参数：`month` 年-月（缺省 2026-12），返回该月视图 35 格（含上月/下月补位）
+- 成功响应：
+
+```json
+{ "code": 0, "msg": "ok", "data": [
+  { "LNN_solar_date": "2026-12-07", "LNN_day": 7, "LNN_month_tag": "2026-12", "LNN_lunar_text": "大雪",
+    "LNN_weekend": 0, "LNN_term": 1, "LNN_festival": 0, "LNN_rest": 0, "LNN_out": 0,
+    "LNN_yi": "动土 破屋 拆卸 安床", "LNN_ji": "开市 出行 掘井" } ] }
+```
+
+- 说明：前端点击日期联动宜忌卡、回到今天按钮均使用本接口数据；失败回退截图同款本地数据
+- 修改时间：2026-12-10
+
+### 27. GET /api/lnn_air_quality?city=大连（空气质量 7 天）
+- 成功响应：首日含六项污染物（pm25/pm10/so2/no2/co/o3），其余日仅 AQI
+- 说明：城市未入库时回退大连数据（来源标记"大连兜底"）；前端仪表盘/六宫格/7日预报条全部接口驱动
+- 修改时间：2026-12-10
+
+### 28. GET /api/lnn_setting?user=xxx（读取用户设置）
+- 成功响应：`{ "code": 0, "msg": "ok", "data": { "LNN_username": "zhangwei", "LNN_air_notify": 1, "LNN_update_time": "…" } }`
+- 说明：用户首访自动初始化默认行；已登录取 LNN_login 里的账号，未登录为 guest
+- 修改时间：2026-12-10
+
+### 29. POST /api/lnn_setting（保存用户设置）
+- 请求参数：`{ "username": "zhangwei", "airNotify": false }`
+- 成功响应：`{ "code": 0, "msg": "设置已保存", "data": { "LNN_username": "zhangwei", "LNN_air_notify": 0 } }`
+- 说明：INSERT … ON DUPLICATE KEY UPDATE；设置页开关切换即保存，跨设备保持
+- 修改时间：2026-12-10

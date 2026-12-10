@@ -4,7 +4,7 @@
  功能：准点天气-万年历页脚本（月历网格渲染、农历节日标注、日期点击联动宜忌黄历卡片）
 */
 
-// LNN 2026年12月月历数据（对照截图 1:1；day=0 表示上月/下月补位日）
+// LNN 月历数据（页面加载后由 /api/lnn_calendar 接口数据替换；接口异常时兜底）
 var LNN_MONTH = [
     { day: 29, lunar: '廿一', out: true,  weekend: true },
     { day: 30, lunar: '廿二', out: true },
@@ -43,7 +43,7 @@ var LNN_MONTH = [
     { day: 2,  lunar: '廿五', rest: true }
 ];
 
-// LNN 选中日期的宜忌详情（默认 12月4日，其余日期给通用数据）
+// LNN 选中日期的宜忌详情（接口返回后按天重建；默认 12月4日）
 var LNN_DETAIL = {
     4:  { title: '十月廿六', meta: '第49周 周五 丙午年 己亥月 壬子日[属马]',
           yi: '嫁娶 造车器 出行 会亲友 移徙 入宅 修造…', ji: '开市 纳采 造庙 安床 开渠 安葬' },
@@ -126,12 +126,13 @@ function LNN_initDayClick() {
  */
 function LNN_initInteractions() {
     document.getElementById('LNN_calRefresh').addEventListener('click', function () {
-        var LNN_first = document.querySelector('.LNN_day_cell[data-day="4"]');
+        var LNN_today = new Date().getDate();
+        var LNN_first = document.querySelector('.LNN_day_cell[data-day="' + LNN_today + '"]:not(.LNN_out)');
         var LNN_prev = document.querySelector('.LNN_day_cell.LNN_day_on');
         if (LNN_prev) { LNN_prev.classList.remove('LNN_day_on'); }
         if (LNN_first) { LNN_first.classList.add('LNN_day_on'); }
-        LNN_showDetail(4);
-        LNN_toast('已回到今天：12月4日');
+        LNN_showDetail(LNN_today);
+        LNN_toast('已回到今天：12月' + LNN_today + '日');
         console.log('[LNN_calendar] 回到今天');
     });
     document.getElementById('LNN_almanacBtn').addEventListener('click', function (LNN_e) {
@@ -147,16 +148,38 @@ function LNN_initInteractions() {
 }
 
 /**
- * 功能：尝试从 Supabase 读取黄历数据（联通性验证），页面渲染仍用截图同款本地数据
+ * 功能：从本地后端加载月历数据（数据库驱动渲染），失败回退截图同款本地数据
  */
 function LNN_loadAlmanac() {
-    LNN_apiGet('lnn_calendar', '?select=*&order=solar_date.asc')
+    fetch('/api/lnn_calendar?month=2026-12')
+        .then(function (LNN_r) { return LNN_r.json(); })
         .then(function (LNN_res) {
             if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
-                console.log('[LNN_calendar] 黄历接口联通，共 ' + LNN_res.data.length + ' 条');
+                console.log('[LNN_calendar] 月历接口返回 ' + LNN_res.data.length + ' 格（数据库驱动）');
+                var LNN_detail = {};
+                LNN_MONTH = LNN_res.data.map(function (LNN_d) {
+                    var LNN_wd = new Date(LNN_d.LNN_solar_date).getDay();
+                    LNN_detail[LNN_d.LNN_day] = {
+                        title: LNN_d.LNN_lunar_text,
+                        meta: LNN_d.LNN_solar_date.slice(5).replace('-', '月') + '日 周' + '日一二三四五六'[LNN_wd] + ' 丙午年 己亥月',
+                        yi: LNN_d.LNN_yi || '出行 打扫 会亲友',
+                        ji: LNN_d.LNN_ji || '诸事不宜'
+                    };
+                    return {
+                        day: LNN_d.LNN_day, lunar: LNN_d.LNN_lunar_text,
+                        out: !!LNN_d.LNN_out, weekend: !!LNN_d.LNN_weekend,
+                        term: !!LNN_d.LNN_term, festival: !!LNN_d.LNN_festival,
+                        rest: !!LNN_d.LNN_rest
+                    };
+                });
+                LNN_DETAIL = LNN_detail;
+                LNN_renderCalendar();
             } else {
-                console.log('[LNN_calendar] 黄历接口无数据，使用截图同款本地数据');
+                console.log('[LNN_calendar] 月历接口无数据(' + (LNN_res.msg || '') + ')，使用截图同款本地数据');
             }
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_calendar] 月历接口请求失败：' + LNN_e.message + '，使用本地数据');
         });
 }
 

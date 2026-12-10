@@ -18,25 +18,62 @@ function LNN_toast(LNN_msg) {
 }
 
 /**
- * 功能：初始化"空气污染提醒"开关：切换动画 + 状态存 localStorage + 副标题联动
+ * 功能：获取设置归属用户名（已登录取 LNN_login 里的账号，否则 guest）
+ */
+function LNN_settingUser() {
+    try {
+        var LNN_login = JSON.parse(localStorage.getItem('LNN_login') || 'null');
+        if (LNN_login && LNN_login.user && LNN_login.user.username) { return LNN_login.user.username; }
+    } catch (LNN_e) { /* 忽略解析失败 */ }
+    return 'guest';
+}
+
+/**
+ * 功能：初始化"空气污染提醒"开关：状态优先从数据库读取（跨设备保持），切换时写回数据库并同步 localStorage
  */
 function LNN_initToggle() {
     var LNN_btn = document.getElementById('LNN_airToggle');
     var LNN_sub = document.getElementById('LNN_switchSub');
+    var LNN_user = LNN_settingUser();
 
-    // 恢复上次状态（本地存储）
-    var LNN_saved = localStorage.getItem('LNN_airNotify');
-    if (LNN_saved === 'off') {
-        LNN_btn.classList.remove('LNN_toggle_on');
-        LNN_sub.textContent = '天气通知已关闭';
+    function LNN_apply(LNN_on) {
+        LNN_btn.classList.toggle('LNN_toggle_on', LNN_on);
+        LNN_sub.textContent = LNN_on ? '天气通知已开启' : '天气通知已关闭';
     }
+
+    // 优先读数据库设置，失败回退本地存储
+    fetch('/api/lnn_setting?user=' + encodeURIComponent(LNN_user))
+        .then(function (LNN_r) { return LNN_r.json(); })
+        .then(function (LNN_res) {
+            if (LNN_res.code === 0 && LNN_res.data) {
+                var LNN_on = !!LNN_res.data.LNN_air_notify;
+                LNN_apply(LNN_on);
+                localStorage.setItem('LNN_airNotify', LNN_on ? 'on' : 'off');
+                console.log('[LNN_setting] 设置来自数据库：空气污染提醒 ' + (LNN_on ? '开启' : '关闭'));
+            } else {
+                console.log('[LNN_setting] 设置接口无数据，使用本地存储');
+                LNN_apply(localStorage.getItem('LNN_airNotify') !== 'off');
+            }
+        })
+        .catch(function () {
+            console.log('[LNN_setting] 设置接口请求失败，使用本地存储');
+            LNN_apply(localStorage.getItem('LNN_airNotify') !== 'off');
+        });
 
     LNN_btn.addEventListener('click', function () {
         var LNN_on = LNN_btn.classList.toggle('LNN_toggle_on');
         localStorage.setItem('LNN_airNotify', LNN_on ? 'on' : 'off');
-        LNN_sub.textContent = LNN_on ? '天气通知已开启' : '天气通知已关闭';
-        console.log('[LNN_setting] 空气污染提醒开关：' + (LNN_on ? '开启' : '关闭'));
+        LNN_apply(LNN_on);
+        console.log('[LNN_setting] 空气污染提醒开关：' + (LNN_on ? '开启' : '关闭') + '，写入数据库');
         LNN_toast(LNN_on ? '空气污染提醒已开启' : '空气污染提醒已关闭');
+        // 开关状态入库（POST /api/lnn_setting）
+        fetch('/api/lnn_setting', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: LNN_user, airNotify: LNN_on })
+        }).then(function (LNN_r) { return LNN_r.json(); })
+          .then(function (LNN_res) { console.log('[LNN_setting] 数据库保存结果：' + LNN_res.msg); })
+          .catch(function (LNN_e) { console.error('[LNN_setting] 数据库保存失败：' + LNN_e.message); });
     });
 }
 

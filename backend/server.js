@@ -990,6 +990,93 @@ LNN_app.get('/api/lnn_daily_forecast', async function (LNN_req, LNN_res) {
     }
 });
 
+/* ==================== 万年历 / 空气质量 / 设置 模块（页面数据接口化） ==================== */
+
+/**
+ * 功能：万年历接口：返回某月月历数据（农历/节气/节日/休/宜忌），缺省 2026-12
+ * 路由：GET /api/lnn_calendar?month=2026-12
+ */
+LNN_app.get('/api/lnn_calendar', async function (LNN_req, LNN_res) {
+    const LNN_month = String(LNN_req.query.month || '2026-12').trim();
+    try {
+        // 月视图含上月/下月补位格：取当月 1 日前 2 天 ~ 当月末日后 2 天
+        const LNN_base = new Date(LNN_month + '-01T00:00:00');
+        const LNN_start = new Date(LNN_base.getTime() - 2 * 86400000).toISOString().slice(0, 10);
+        const LNN_end = new Date(new Date(LNN_base.getFullYear(), LNN_base.getMonth() + 1, 1).getTime() + 2 * 86400000).toISOString().slice(0, 10);
+        const [LNN_rows] = await LNN_pool.query("SELECT DATE_FORMAT(LNN_solar_date, '%Y-%m-%d') AS LNN_solar_date, LNN_day, LNN_month_tag, LNN_lunar_text, LNN_weekend, LNN_term, LNN_festival, LNN_rest, LNN_out, LNN_yi, LNN_ji FROM LNN_calendar WHERE LNN_solar_date BETWEEN ? AND ? ORDER BY LNN_solar_date ASC", [LNN_start, LNN_end]);
+        console.log('[LNN_calendar] 月历接口：' + LNN_month + '（' + LNN_rows.length + ' 格，含补位）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_rows });
+    } catch (LNN_e) {
+        console.error('[LNN_calendar] 月历接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '月历查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：空气质量接口：某城市今天+未来6天 AQI（含首日六项污染物浓度）
+ * 路由：GET /api/lnn_air_quality?city=大连
+ */
+LNN_app.get('/api/lnn_air_quality', async function (LNN_req, LNN_res) {
+    const LNN_name = String(LNN_req.query.city || '大连').trim();
+    try {
+        const [LNN_city] = await LNN_pool.query('SELECT LNN_id FROM LNN_city WHERE LNN_name = ? LIMIT 1', [decodeURIComponent(LNN_name)]);
+        if (!LNN_city.length) { return LNN_res.json({ code: 2, msg: '城市不存在：' + LNN_name, data: null }); }
+        const [LNN_rows] = await LNN_pool.query("SELECT DATE_FORMAT(LNN_record_date, '%Y-%m-%d') AS LNN_record_date, LNN_day_label, LNN_aqi, LNN_level_text, LNN_pm25, LNN_pm10, LNN_so2, LNN_no2, LNN_co, LNN_o3 FROM LNN_air_quality WHERE LNN_city_id = ? ORDER BY LNN_record_date ASC", [LNN_city[0].LNN_id]);
+        let LNN_src = '数据库';
+        if (!LNN_rows.length) {
+            // 城市级兜底：该城未入库空气数据时回退大连（首城）数据
+            LNN_src = '大连兜底';
+            const [LNN_fb] = await LNN_pool.query("SELECT DATE_FORMAT(LNN_record_date, '%Y-%m-%d') AS LNN_record_date, LNN_day_label, LNN_aqi, LNN_level_text, LNN_pm25, LNN_pm10, LNN_so2, LNN_no2, LNN_co, LNN_o3 FROM LNN_air_quality WHERE LNN_city_id = 1 ORDER BY LNN_record_date ASC");
+            LNN_rows.push(...LNN_fb);
+        }
+        console.log('[LNN_air] 空气质量接口：' + LNN_name + '（' + LNN_rows.length + ' 天，来源 ' + LNN_src + '）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_rows });
+    } catch (LNN_e) {
+        console.error('[LNN_air] 空气质量接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '空气质量查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：用户设置读取接口：返回某用户的设置（空气污染提醒开关等）
+ * 路由：GET /api/lnn_setting?user=xxx
+ */
+LNN_app.get('/api/lnn_setting', async function (LNN_req, LNN_res) {
+    const LNN_user = String(LNN_req.query.user || 'guest').trim();
+    try {
+        const [LNN_rows] = await LNN_pool.query('SELECT LNN_username, LNN_air_notify, LNN_update_time FROM LNN_user_setting WHERE LNN_username = ? LIMIT 1', [LNN_user]);
+        if (!LNN_rows.length) {
+            // 首次访问自动初始化一行（默认开启提醒）
+            await LNN_pool.query('INSERT INTO LNN_user_setting (LNN_username, LNN_air_notify) VALUES (?, 1)', [LNN_user]);
+            console.log('[LNN_setting] 为用户初始化设置：' + LNN_user);
+            return LNN_res.json({ code: 0, msg: 'ok', data: { LNN_username: LNN_user, LNN_air_notify: 1 } });
+        }
+        console.log('[LNN_setting] 读取设置：' + LNN_user + '（提醒 ' + (LNN_rows[0].LNN_air_notify ? '开' : '关') + '）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_rows[0] });
+    } catch (LNN_e) {
+        console.error('[LNN_setting] 读取设置异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '设置读取失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：用户设置保存接口：开关状态等写入数据库（跨设备保持）
+ * 路由：POST /api/lnn_setting  body: { "username": "zhangwei", "airNotify": false }
+ */
+LNN_app.post('/api/lnn_setting', async function (LNN_req, LNN_res) {
+    const LNN_body = LNN_req.body || {};
+    const LNN_user = String(LNN_body.username || 'guest').trim();
+    const LNN_notify = LNN_body.airNotify === false || LNN_body.airNotify === 0 || LNN_body.airNotify === 'off' ? 0 : 1;
+    try {
+        await LNN_pool.query('INSERT INTO LNN_user_setting (LNN_username, LNN_air_notify) VALUES (?, ?) ON DUPLICATE KEY UPDATE LNN_air_notify = VALUES(LNN_air_notify)', [LNN_user, LNN_notify]);
+        console.log('[LNN_setting] 保存设置：' + LNN_user + '（提醒 ' + (LNN_notify ? '开' : '关') + '）');
+        LNN_res.json({ code: 0, msg: '设置已保存', data: { LNN_username: LNN_user, LNN_air_notify: LNN_notify } });
+    } catch (LNN_e) {
+        console.error('[LNN_setting] 保存设置异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '设置保存失败：' + LNN_e.message, data: null });
+    }
+});
+
 /* ==================== 后台管理模块：鉴权拦截(401) + 仪表盘统计 + 3 实体 CRUD（评分项12/13） ==================== */
 
 /**

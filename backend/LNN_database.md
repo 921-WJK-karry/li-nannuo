@@ -526,3 +526,64 @@ INSERT INTO LNN_daily_forecast (LNN_city_id,LNN_forecast_date,LNN_week_label,LNN
 > 说明：两张表支持首页逐小时/15 日预报真实接口（/api/lnn_hourly_forecast、/api/lnn_daily_forecast）；
 > 未入库城市由后端按 LNN_city 当前天气推算，三级兜底（数据库→推算→前端本地模拟）。
 > 完整 69 条种子数据见 backend/24002120324-linannuo.sql。
+
+
+## 记录 9（2026-12-10 | GLM-5.3-Flash）：万年历/空气质量/用户设置 三张表
+
+```sql
+CREATE TABLE IF NOT EXISTS LNN_calendar (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_solar_date DATE NOT NULL,
+  LNN_day INT NOT NULL,
+  LNN_month_tag CHAR(7) NOT NULL,
+  LNN_lunar_text VARCHAR(20) NOT NULL,
+  LNN_weekend TINYINT(1) DEFAULT 0,
+  LNN_term TINYINT(1) DEFAULT 0,
+  LNN_festival TINYINT(1) DEFAULT 0,
+  LNN_rest TINYINT(1) DEFAULT 0,
+  LNN_out TINYINT(1) DEFAULT 0,
+  LNN_yi VARCHAR(120) DEFAULT '',
+  LNN_ji VARCHAR(120) DEFAULT '',
+  UNIQUE KEY uk_date (LNN_solar_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS LNN_air_quality (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_city_id INT NOT NULL,
+  LNN_record_date DATE NOT NULL,
+  LNN_day_label VARCHAR(10) NOT NULL,
+  LNN_aqi INT NOT NULL,
+  LNN_level_text VARCHAR(10) NOT NULL,
+  LNN_pm25 INT DEFAULT 0, LNN_pm10 INT DEFAULT 0,
+  LNN_so2 INT DEFAULT 0, LNN_no2 INT DEFAULT 0,
+  LNN_co INT DEFAULT 0, LNN_o3 INT DEFAULT 0,
+  INDEX idx_acity (LNN_city_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS LNN_user_setting (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_username VARCHAR(30) NOT NULL UNIQUE,
+  LNN_air_notify TINYINT(1) DEFAULT 1,
+  LNN_update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+### 测试数据（万年历 35 条 / 空气质量 21 条 / 用户设置 2 条）
+
+```sql
+-- 万年历（2026年12月视图，含 11/29~1/2 补位，节气/节日/宜忌齐全）
+INSERT INTO LNN_calendar (LNN_solar_date,LNN_day,LNN_month_tag,LNN_lunar_text,LNN_weekend,LNN_term,LNN_festival,LNN_rest,LNN_out,LNN_yi,LNN_ji) VALUES
+ ('2026-12-07',7,'2026-12','大雪',0,1,0,0,0,'祭祀 祈福 开市 纳财','嫁娶 出行 安葬'),
+ ('2026-12-22',22,'2026-12','冬至',0,1,0,0,0,'进补 祭祀 会亲友 安床','开市 出行 掘井');
+
+-- 空气质量（大连/北京/上海 各 7 天，首日含六项污染物）
+INSERT INTO LNN_air_quality (LNN_city_id,LNN_record_date,LNN_day_label,LNN_aqi,LNN_level_text,LNN_pm25,LNN_pm10,LNN_so2,LNN_no2,LNN_co,LNN_o3) VALUES
+ (1,'2026-12-10','今天',80,'良',50,77,8,20,2,66),
+ (6,'2026-12-10','今天',120,'轻度',74,115,8,30,2,98),
+ (10,'2026-12-10','今天',55,'优',34,53,8,14,2,45);
+
+-- 用户设置
+INSERT INTO LNN_user_setting (LNN_username,LNN_air_notify) VALUES ('zhangwei',1),('guest',1);
+```
+
+> 说明：三表支撑万年历/空气质量/设置页接口化（接口 26~29）；完整数据见 backend/24002120324-linannuo.sql。

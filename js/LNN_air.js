@@ -98,36 +98,48 @@ function LNN_renderForecast(LNN_list) {
 }
 
 /**
- * 功能：加载空气质量数据（优先 Supabase lnn_air_quality，失败回退截图同款本地数据）
+ * 功能：加载空气质量数据（调用本地后端 /api/lnn_air_quality，失败回退截图同款本地数据）
  */
 function LNN_loadAir() {
-    LNN_apiGet('lnn_air_quality', '?select=*&order=record_date.desc')
+    var LNN_city = localStorage.getItem('LNN_lastCity') || '大连';
+    fetch('/api/lnn_air_quality?city=' + encodeURIComponent(LNN_city))
+        .then(function (LNN_r) { return LNN_r.json(); })
         .then(function (LNN_res) {
             var LNN_data = LNN_AIR_MOCK;
             if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
-                var LNN_d = LNN_res.data[0];
+                var LNN_first = LNN_res.data[0];
                 LNN_data = {
-                    aqi: LNN_d.aqi, level: LNN_d.level_text, slogan: LNN_AIR_MOCK.slogan,
-                    rankText: '击败全国32.3%的城市', publish: LNN_AIR_MOCK.publish,
+                    aqi: LNN_first.LNN_aqi, level: LNN_first.LNN_level_text,
+                    slogan: LNN_AIR_MOCK.slogan, rankText: '击败全国32.3%的城市', publish: LNN_AIR_MOCK.publish,
                     polls: [
-                        { name: 'PM<sub>2.5</sub>', sub: '细颗粒物', val: LNN_d.pm25 },
-                        { name: 'PM<sub>10</sub>', sub: '粗颗粒物', val: LNN_d.pm10 },
-                        { name: 'SO<sub>2</sub>',  sub: '二氧化硫', val: LNN_d.so2 },
-                        { name: 'NO<sub>2</sub>',  sub: '二氧化氮', val: LNN_d.no2 },
-                        { name: 'CO',    sub: '一氧化碳', val: LNN_d.co },
-                        { name: 'O<sub>3</sub>',   sub: '臭氧',   val: LNN_d.o3, green: true }
+                        { name: 'PM<sub>2.5</sub>', sub: '细颗粒物', val: LNN_first.LNN_pm25 },
+                        { name: 'PM<sub>10</sub>', sub: '粗颗粒物', val: LNN_first.LNN_pm10 },
+                        { name: 'SO<sub>2</sub>',  sub: '二氧化硫', val: LNN_first.LNN_so2 },
+                        { name: 'NO<sub>2</sub>',  sub: '二氧化氮', val: LNN_first.LNN_no2 },
+                        { name: 'CO',    sub: '一氧化碳', val: LNN_first.LNN_co },
+                        { name: 'O<sub>3</sub>',   sub: '臭氧',   val: LNN_first.LNN_o3, green: true }
                     ],
-                    forecast: LNN_AIR_MOCK.forecast
+                    forecast: LNN_res.data.map(function (LNN_d) {
+                        return { day: LNN_d.LNN_day_label, aqi: LNN_d.LNN_aqi };
+                    })
                 };
-                console.log('[LNN_air] 空气质量数据来自 Supabase：AQI ' + LNN_d.aqi);
+                console.log('[LNN_air] 空气质量接口返回 ' + LNN_res.data.length + ' 天（' + LNN_city + '），今日 AQI ' + LNN_first.LNN_aqi);
             } else {
-                console.log('[LNN_air] 空气质量接口无数据，使用截图同款本地数据');
+                console.log('[LNN_air] 空气质量接口无数据(' + (LNN_res.msg || '') + ')，使用截图同款本地数据');
             }
             document.getElementById('LNN_aqiLevel').textContent = LNN_data.level;
             document.getElementById('LNN_rankText').textContent = LNN_data.rankText;
             LNN_runGauge(LNN_data.aqi);
             LNN_renderPolls(LNN_data.polls);
             LNN_renderForecast(LNN_data.forecast);
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_air] 空气质量接口请求失败：' + LNN_e.message + '，使用本地数据');
+            document.getElementById('LNN_aqiLevel').textContent = LNN_AIR_MOCK.level;
+            document.getElementById('LNN_rankText').textContent = LNN_AIR_MOCK.rankText;
+            LNN_runGauge(LNN_AIR_MOCK.aqi);
+            LNN_renderPolls(LNN_AIR_MOCK.polls);
+            LNN_renderForecast(LNN_AIR_MOCK.forecast);
         });
 }
 
