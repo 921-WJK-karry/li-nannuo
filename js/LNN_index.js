@@ -340,8 +340,9 @@ function LNN_initInteractions() {
         console.log('[LNN_index] 语音播报触发');
     });
     document.getElementById('LNN_btnAdd').addEventListener('click', function () {
-        LNN_toast('城市列表页开发中');
-        console.log('[LNN_index] 添加城市入口点击');
+        // 跳转城市列表页（页面已实现，接口驱动）
+        window.location.href = 'list.html';
+        console.log('[LNN_index] 添加城市入口：跳转 list.html');
     });
 
     // 滚动监听：记录阅读位置，下次进入恢复
