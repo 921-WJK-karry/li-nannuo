@@ -1,0 +1,72 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-11 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-全国空气质量排行榜页（二级页面：最好/最差城市对比卡、全城市 AQI 排名列表、最优/最差排序切换）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-全国空气质量排行榜 24002120324 李南诺</title>
+    <link rel="stylesheet" href="css/LNN_air_rank.css">
+    <link rel="stylesheet" href="fonts/iconfont.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头：状态栏 + 白色导航栏 -->
+    <header class="LNN_rk_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">10:44</span>
+            <span class="LNN_status_icons">
+                <b class="LNN_st_4g">4G</b>
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">89</span>
+            </span>
+        </div>
+        <div class="LNN_rk_nav">
+            <a class="LNN_rk_back" href="air.html" aria-label="返回">
+                <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <h1 class="LNN_rk_title">全国空气质量排行榜</h1>
+            <button class="LNN_rk_share" id="LNN_rkShare" aria-label="分享">
+                <svg viewBox="0 0 24 24"><path d="M13 5.5 8.5 3v18L13 18.5a2.2 2.2 0 0 1 2.2-2.2h.3V7.7h-.3A2.2 2.2 0 0 1 13 5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.6" cy="17.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+        </div>
+        <p class="LNN_rk_update" id="LNN_rkUpdate">2026-12-11 10:44更新</p>
+    </header>
+
+    <main class="LNN_rk_main">
+        <!-- 最好/最差城市对比卡（绿橙对角拼接 + VS） -->
+        <section class="LNN_rk_vs">
+            <div class="LNN_rk_vs_left">
+                <p class="LNN_rk_vs_label">空气最好城市</p>
+                <p class="LNN_rk_vs_city" id="LNN_rkBestCity">--</p>
+                <p class="LNN_rk_vs_aqi"><span id="LNN_rkBestLevel">--</span> <b id="LNN_rkBestVal">--</b></p>
+            </div>
+            <div class="LNN_rk_vs_right">
+                <p class="LNN_rk_vs_label">空气最差城市</p>
+                <p class="LNN_rk_vs_city" id="LNN_rkWorstCity">--</p>
+                <p class="LNN_rk_vs_aqi"><span id="LNN_rkWorstLevel">--</span> <b id="LNN_rkWorstVal">--</b></p>
+            </div>
+            <span class="LNN_rk_vs_mark">VS</span>
+        </section>
+
+        <!-- 表头：排名 / 城市（省份）/ 排序切换 -->
+        <div class="LNN_rk_headrow">
+            <span class="LNN_rk_h_rank">排名</span>
+            <span class="LNN_rk_h_city">城市（省份）</span>
+            <button class="LNN_rk_sort" id="LNN_rkSort">空气最优 <i class="LNN_rk_sort_arrow" id="LNN_rkSortArrow">▲▼</i></button>
+        </div>
+
+        <!-- 排名列表（数据库驱动，当前城市高亮） -->
+        <ul class="LNN_rk_list" id="LNN_rkList"></ul>
+        <p class="LNN_rk_empty" id="LNN_rkEmpty" style="display:none">数据加载失败，请稍后重试</p>
+    </main>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+<script src="js/LNN_air_rank.js"></script>
+</body>
+</html>

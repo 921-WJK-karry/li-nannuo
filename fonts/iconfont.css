@@ -1,0 +1,35 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-11 | 大模型：GLM-5.3-Flash
+ 功能：iconfont 本地字体图标样式（阿里巴巴图标库项目 5241932「准点天气」，字体文件本地化存放于 fonts/ 目录，无 CDN 依赖）
+*/
+@font-face {
+  font-family: "iconfont";
+  src: url('iconfont.woff2?t=1796956339312') format('woff2'),
+       url('iconfont.woff?t=1796956339312') format('woff'),
+       url('iconfont.ttf?t=1796956339312') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-wannianli:before {
+  content: "\e61b";
+}
+
+.icon-shezhi:before {
+  content: "\e643";
+}
+
+.icon-shouye:before {
+  content: "\e65d";
+}
+
+.icon-kongqizhiliangjiance:before {
+  content: "\e62a";
+}

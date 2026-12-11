@@ -142,8 +142,9 @@ function LNN_initInteractions() {
     });
     document.getElementById('LNN_cdMore').addEventListener('click', function (LNN_e) {
         LNN_e.preventDefault();
-        LNN_toast('倒数日列表开发中');
-        console.log('[LNN_calendar] 倒数日更多点击');
+        // 跳转节日节气页（法定节假日/节气/其他节日，接口驱动）
+        window.location.href = 'festival.html';
+        console.log('[LNN_calendar] 倒数日：跳转 festival.html');
     });
 }
 

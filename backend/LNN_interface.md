@@ -367,3 +367,103 @@
 - 成功响应：`{ "code": 0, "msg": "设置已保存", "data": { "LNN_username": "zhangwei", "LNN_air_notify": 0 } }`
 - 说明：INSERT … ON DUPLICATE KEY UPDATE；设置页开关切换即保存，跨设备保持
 - 修改时间：2026-12-10
+
+
+---
+
+## 2026-12-11 全国空气质量排行榜接口（GLM-5.3-Flash）
+
+### 30. GET /api/lnn_air_rank（全国城市 AQI 排行榜）
+- 请求参数：无
+- 成功响应：
+
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "best":  { "rank": 1,  "city": "拉萨",   "province": "西藏自治区", "aqi": 18,  "level": "优" },
+  "worst": { "rank": 27, "city": "石家庄", "province": "河北省",     "aqi": 104, "level": "轻度污染" },
+  "list":  [ { "rank": 1, "city": "拉萨", "province": "西藏自治区", "aqi": 18, "level": "优" } ] } }
+```
+
+- 说明：27 城按 AQI 升序排名，数据来自 LNN_city 表；对应新页面 air_rank.html
+  （绿橙 VS 对比卡 + 排名列表 + 最优/最差排序切换 + 当前城市高亮）；
+  air.html「查看排名」入口已接通；前端接口失败回退本地模拟数据
+- 修改时间：2026-12-11
+
+
+### 2026-12-11 接口 30 说明更新（全国排名表版）
+- 接口 30（GET /api/lnn_air_rank）改为优先读取 LNN_air_rank 全国排名表（180 城，与原型截图排名一致：
+  最优 东方 优 6、最差 鞍山 轻度污染 140、大连第 160 名 AQI 40 优、156~170 名与截图逐行一致），为空回退 LNN_city。
+- 修改时间：2026-12-11
+
+
+### 31. GET /api/lnn_hot_city（首页热门城市）
+- 请求参数：无
+- 成功响应：`{ "code": 0, "msg": "ok", "data": [ { "city": "北京", "icon": "sun", "weather": "晴", "temp": "-2~6°" }, …×6 ] }`
+- 说明：LNN_city 表驱动（北京/上海/广州/成都/杭州/西安），首页热门城市推荐卡片改为接口渲染（失败回退本地模拟）；
+  另修复 iconfont 下载包 demo_index.html 缺失 background-clip 标准属性的 IDE 警告（该文件不入库）
+- 修改时间：2026-12-11
+
+
+---
+
+## 2026-12-11 节日节气接口（GLM-5.3-Flash）
+
+### 32. GET /api/lnn_festival?type=legal（节日节气，按选项卡）
+- 请求参数：`type` = legal（法定节假日）/ jieqi（节气）/ other（其他节日）
+- 成功响应（legal 7 条）：
+
+```json
+{ "code": 0, "msg": "ok", "data": [
+  { "LNN_date_sort": "2027-02-06", "LNN_name": "春节", "LNN_date_text": "2月6日", "LNN_lunar_text": "农历正月初一",
+    "LNN_holiday_text": "2月5日-2月13日", "LNN_days_text": "共9天", "LNN_swap_text": "调休：1月31日(周日)、2月14日(周日)上班" } ] }
+```
+
+- 说明：对应新页面 festival.html（红头三选项卡，"还有 N 天"倒计时由前端按当天日期动态计算，
+  节气 24 项 / 其他节日 9 项 / 法定 7 项来自 LNN_festival 表）；万年历页「倒数日」入口接通；失败回退本地模拟
+- 修改时间：2026-12-11
+
+## 33. GET /api/lnn_fav —— 前台收藏列表（个人中心）
+- 参数：?user=linannuo（用户名，必填）
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": [ { "city": "大连", "remark": "学校所在地" }, { "city": "北京", "remark": "出差常去" } ] }
+```
+- 错误：code 1 参数为空 / code 2 用户不存在 / code 3 查询异常
+- 修改时间：2026-12-11
+
+## 34. POST /api/lnn_fav —— 前台新增收藏（详情页星标）
+- 参数：body `{ "user": "zhangwei", "city": "杭州" }`
+- 响应示例：
+```json
+{ "code": 0, "msg": "收藏成功", "data": { "id": 11 } }
+```
+- 错误：code 1 参数为空 / code 2 用户不存在或城市不存在或重复收藏（"该城市已在收藏中"）
+- 修改时间：2026-12-11
+
+## 35. DELETE /api/lnn_fav —— 前台取消收藏（个人中心 × / 详情页星标）
+- 参数：body `{ "user": "zhangwei", "city": "哈尔滨" }`
+- 响应示例：
+```json
+{ "code": 0, "msg": "已取消收藏", "data": null }
+```
+- 错误：code 1 参数为空 / code 2 用户或城市不存在（"该城市不在收藏中"）
+- 说明：与后台 /api/lnn_admin_favorite 共用 LNN_favorite_city 表（当前 8 条种子数据）；
+  profile.html 登录用户读库渲染，游客回退 localStorage；detail.html 进页自动点亮已收藏星标
+- 修改时间：2026-12-11
+
+## 36. GET /api/lnn_widget —— 桌面小组件列表（widget.html）
+- 参数：?type=hot|semi|ink|lake|grass（默认 hot；hot=全部按使用人数降序，其余按风格过滤）
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": [
+  { "name": "半透明4x2", "style": "semi", "size": "4x2", "usage": "1889.58",
+    "city": "乌鲁木齐", "dateText": "8月24日", "week": "周六", "lunar": "七月廿一",
+    "weather": "多云转晴", "temp": "20~26°",
+    "forecasts": [ { "day": "明天", "icon": "🌧️", "temp": "26~29°" },
+                   { "day": "周一", "icon": "☀️", "temp": "26~32°" },
+                   { "day": "周二", "icon": "🌧️", "temp": "27~34°" } ] } ] }
+```
+- 错误：code 1 type 非法 / code 3 查询异常
+- 说明：数据来自 LNN_widget 表（10 条种子：semi 4 / ink 2 / lake 2 / grass 2）；
+  forecasts 为 NULL 时表示该组件无 3 日预报条（4x1 与 Pro 版）；预览时钟由前端实时生成
+- 修改时间：2026-12-11

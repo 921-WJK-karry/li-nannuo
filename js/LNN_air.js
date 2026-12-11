@@ -152,10 +152,9 @@ function LNN_initInteractions() {
         LNN_loadAir();
         LNN_toast('空气质量已更新');
     });
-    document.getElementById('LNN_rankMore').addEventListener('click', function (LNN_e) {
-        LNN_e.preventDefault();
-        LNN_toast('城市空气质量排名页开发中');
-        console.log('[LNN_air] 查看排名点击');
+    document.getElementById('LNN_rankMore').addEventListener('click', function () {
+        // 跳转全国空气质量排行榜页（href="air_rank.html"，此处仅记录日志）
+        console.log('[LNN_air] 查看排名：跳转 air_rank.html');
     });
 }
 

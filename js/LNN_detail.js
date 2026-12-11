@@ -213,6 +213,70 @@ function LNN_switchCity(LNN_next) {
 }
 
 /**
+ * 功能：读取当前登录用户名（localStorage LNN_login），未登录返回 null
+ */
+function LNN_getFavUser() {
+    try {
+        var LNN_info = JSON.parse(localStorage.getItem('LNN_login') || sessionStorage.getItem('LNN_login') || 'null');
+        if (LNN_info && LNN_info.user && LNN_info.user.username) { return LNN_info.user.username; }
+    } catch (LNN_e) { /* 解析失败视为未登录 */ }
+    return null;
+}
+
+/**
+ * 功能：进页时同步收藏星标（登录用户查 /api/lnn_fav，当前城市已收藏则点亮星标）
+ */
+function LNN_syncFavStar() {
+    var LNN_user = LNN_getFavUser();
+    if (!LNN_user) { return; }
+    fetch('/api/lnn_fav?user=' + encodeURIComponent(LNN_user))
+        .then(function (LNN_r) { return LNN_r.json(); })
+        .then(function (LNN_j) {
+            console.log('[LNN_detail] 收藏列表响应：', LNN_j);
+            if (LNN_j.code !== 0 || !Array.isArray(LNN_j.data)) { return; }
+            var LNN_city = document.getElementById('LNN_detailCity').textContent;
+            var LNN_has = LNN_j.data.some(function (LNN_f) { return LNN_f.city === LNN_city; });
+            document.getElementById('LNN_favStar').setAttribute('fill', LNN_has ? '#ffd257' : 'rgba(255,255,255,.35)');
+            console.log('[LNN_detail] 星标同步：' + LNN_city + (LNN_has ? ' 已收藏' : ' 未收藏'));
+        })
+        .catch(function (LNN_e) { console.error('[LNN_detail] 收藏同步失败：', LNN_e); });
+}
+
+/**
+ * 功能：收藏点击处理：登录用户调 POST/DELETE /api/lnn_fav 真实入库，游客仅本地提示
+ */
+function LNN_toggleFav() {
+    var LNN_star = document.getElementById('LNN_favStar');
+    var LNN_city = document.getElementById('LNN_detailCity').textContent;
+    var LNN_on = LNN_star.getAttribute('fill') !== '#ffd257';
+    var LNN_user = LNN_getFavUser();
+    if (!LNN_user) {
+        LNN_star.setAttribute('fill', LNN_on ? '#ffd257' : 'rgba(255,255,255,.35)');
+        LNN_toast(LNN_on ? '已收藏 ' + LNN_city + '（游客仅本地）' : '已取消收藏 ' + LNN_city);
+        console.log('[LNN_detail] 游客收藏状态：' + LNN_city + ' = ' + LNN_on);
+        return;
+    }
+    fetch('/api/lnn_fav', {
+        method: LNN_on ? 'POST' : 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: LNN_user, city: LNN_city })
+    }).then(function (LNN_r) { return LNN_r.json(); })
+      .then(function (LNN_j) {
+          console.log('[LNN_detail] 收藏接口响应：', LNN_j);
+          if (LNN_j.code === 0) {
+              LNN_star.setAttribute('fill', LNN_on ? '#ffd257' : 'rgba(255,255,255,.35)');
+              LNN_toast(LNN_j.msg + ' ' + LNN_city);
+          } else {
+              LNN_toast(LNN_j.msg);
+          }
+      })
+      .catch(function (LNN_e) {
+          console.error('[LNN_detail] 收藏请求失败：', LNN_e);
+          LNN_toast('网络异常，收藏失败');
+      });
+}
+
+/**
  * 功能：初始化返回按钮与收藏按钮
  */
 function LNN_initButtons() {
@@ -224,14 +288,8 @@ function LNN_initButtons() {
         }
     });
 
-    document.getElementById('LNN_btnFav').addEventListener('click', function () {
-        var LNN_star = document.getElementById('LNN_favStar');
-        var LNN_on = LNN_star.getAttribute('fill') !== '#ffd257';
-        LNN_star.setAttribute('fill', LNN_on ? '#ffd257' : 'rgba(255,255,255,.35)');
-        var LNN_city = document.getElementById('LNN_detailCity').textContent;
-        LNN_toast(LNN_on ? '已收藏 ' + LNN_city : '已取消收藏 ' + LNN_city);
-        console.log('[LNN_detail] 收藏状态：' + LNN_city + ' = ' + LNN_on);
-    });
+    document.getElementById('LNN_btnFav').addEventListener('click', LNN_toggleFav);
+    LNN_syncFavStar();
 }
 
 /**

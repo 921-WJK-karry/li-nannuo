@@ -354,13 +354,41 @@ function LNN_initInteractions() {
 }
 
 /**
+ * 功能：加载热门城市数据（调用本地后端 /api/lnn_hot_city，失败回退本地模拟数据）
+ */
+function LNN_loadHot() {
+    fetch('/api/lnn_hot_city')
+        .then(function (LNN_r) { return LNN_r.json(); })
+        .then(function (LNN_res) {
+            if (LNN_res.code === 0 && LNN_res.data && LNN_res.data.length > 0) {
+                console.log('[LNN_index] 热门城市接口返回 ' + LNN_res.data.length + ' 城');
+                LNN_renderHot(LNN_res.data.map(function (LNN_d) {
+                    return {
+                        city: LNN_d.city,
+                        icon: String(LNN_d.icon).indexOf('️') > -1 ? LNN_mapIcon(LNN_d.icon) : LNN_d.icon,
+                        weather: LNN_d.weather,
+                        temp: LNN_d.temp
+                    };
+                }));
+            } else {
+                console.log('[LNN_index] 热门城市接口无数据(' + (LNN_res.msg || '') + ')，使用本地模拟数据');
+                LNN_renderHot(LNN_MOCK.hot);
+            }
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_index] 热门城市接口请求失败：' + LNN_e.message + '，使用本地模拟数据');
+            LNN_renderHot(LNN_MOCK.hot);
+        });
+}
+
+/**
  * 功能：页面初始化入口
  */
 function LNN_initIndexPage() {
     console.log('[LNN_index] 准点天气首页初始化');
     LNN_initCarousel();
     LNN_loadWeather();
-    LNN_renderHot(LNN_MOCK.hot);
+    LNN_loadHot();
     LNN_initTabs();
     LNN_initInteractions();
 }

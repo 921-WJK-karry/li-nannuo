@@ -1,0 +1,202 @@
+/*
+ 姓名：李南诺 | 学号：24002120324
+ 时间：2026-12-11 | 大模型：GLM-5.3-Flash
+ 功能：准点天气-节日节气页样式（红头导航、三选项卡、节日卡片列表、红色日期与动态倒计时）
+*/
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+}
+
+.LNN_app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== 红色页头 ===== */
+.LNN_fv_head {
+    background: linear-gradient(180deg, #c4392c, #b32e22);
+    color: #fff;
+}
+
+.LNN_statusbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px 2px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.LNN_status_icons { display: flex; align-items: center; gap: 5px; font-weight: 400; }
+.LNN_st_4g { font-size: 11px; font-weight: 700; }
+.LNN_st_signal { display: inline-flex; gap: 1.5px; align-items: flex-end; }
+.LNN_st_signal i { width: 3px; background: #fff; border-radius: 1px; }
+.LNN_st_signal i:nth-child(1) { height: 4px; }
+.LNN_st_signal i:nth-child(2) { height: 6px; }
+.LNN_st_signal i:nth-child(3) { height: 8px; }
+.LNN_st_signal i:nth-child(4) { height: 10px; }
+.LNN_st_battery { font-size: 11px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 3px; padding: 0 3px; }
+
+.LNN_fv_nav {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px 8px;
+}
+
+.LNN_fv_back {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.LNN_fv_back svg { width: 22px; height: 22px; }
+
+.LNN_fv_title {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.LNN_fv_nav_pad { width: 34px; }
+
+/* ===== 选项卡 ===== */
+.LNN_fv_tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+.LNN_fv_tab {
+    flex: 1;
+    border: none;
+    background: none;
+    font-size: 15px;
+    color: #555;
+    padding: 11px 0;
+    cursor: pointer;
+    position: relative;
+}
+
+.LNN_fv_tab.LNN_fv_tab_on {
+    color: #b32e22;
+    font-weight: 700;
+}
+
+.LNN_fv_tab.LNN_fv_tab_on::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 3px;
+    background: #b32e22;
+    border-radius: 2px;
+}
+
+/* ===== 主体 ===== */
+.LNN_fv_main {
+    flex: 1;
+    background: #fff;
+    padding: 0 16px 30px;
+}
+
+.LNN_fv_year {
+    font-size: 14px;
+    color: #666;
+    padding: 16px 4px 4px;
+}
+
+/* ===== 节日卡片 ===== */
+.LNN_fv_card {
+    padding: 16px 4px 14px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.LNN_fv_name {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.LNN_fv_date_row {
+    display: flex;
+    align-items: baseline;
+}
+
+.LNN_fv_date {
+    font-size: 14px;
+    font-weight: 700;
+    color: #b32e22;
+    margin-right: 8px;
+}
+
+.LNN_fv_lunar {
+    font-size: 12.5px;
+    color: #b32e22;
+}
+
+.LNN_fv_count {
+    margin-left: auto;
+    font-size: 13px;
+    color: #333;
+}
+
+.LNN_fv_count b {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 2px;
+}
+
+.LNN_fv_holiday {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #444;
+}
+
+.LNN_fv_holiday b { color: #1a1a1a; }
+
+.LNN_fv_swap {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: #666;
+}
+
+.LNN_fv_empty {
+    text-align: center;
+    color: #999;
+    font-size: 13px;
+    padding: 40px 0;
+}
+
+/* ===== toast ===== */
+.LNN_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 88px;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(20, 20, 20, .85);
+    color: #fff;
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .25s;
+    z-index: 99;
+}
+
+.LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }

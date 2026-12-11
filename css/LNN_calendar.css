@@ -321,3 +321,6 @@ body {
 }
 
 .LNN_toast.LNN_show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* iconfont 底部导航字体图标尺寸（替换原 SVG 图标） */
+.LNN_tab_item .iconfont { font-size: 20px; line-height: 1; }

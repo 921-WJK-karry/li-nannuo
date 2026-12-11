@@ -19,3 +19,6 @@ Thumbs.db
 
 # 用户上传的知识库个人文档（不入库）
 backend/kb/网上支付与安全-大作业要求.docx
+
+# 图标库原始下载包（字体已复制到 fonts/，不入库）
+download/

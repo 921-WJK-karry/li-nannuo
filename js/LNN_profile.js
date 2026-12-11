@@ -71,7 +71,7 @@ function LNN_renderUser() {
 }
 
 /**
- * 功能：读取收藏城市列表（localStorage LNN_favs，空则默认 ['大连','北京']）
+ * 功能：读取收藏城市列表（localStorage LNN_favs，空则默认 ['大连','北京']，仅游客兜底用）
  */
 function LNN_getFavs() {
     try {
@@ -82,10 +82,37 @@ function LNN_getFavs() {
 }
 
 /**
- * 功能：渲染收藏城市网格（卡片点击跳详情；× 按钮删除收藏）
+ * 功能：从数据库加载收藏列表（登录用户走 /api/lnn_fav 接口，失败或未登录回退本地 localStorage）
  */
-function LNN_renderFavs() {
-    var LNN_favs = LNN_getFavs();
+function LNN_loadFavs() {
+    var LNN_state = LNN_getLoginState();
+    if (!LNN_state || !LNN_state.user || !LNN_state.user.username) {
+        LNN_renderFavs(null);
+        return;
+    }
+    fetch('/api/lnn_fav?user=' + encodeURIComponent(LNN_state.user.username))
+        .then(function (LNN_r) { return LNN_r.json(); })
+        .then(function (LNN_j) {
+            console.log('[LNN_profile] 收藏接口响应：', LNN_j);
+            if (LNN_j.code === 0 && Array.isArray(LNN_j.data)) {
+                LNN_renderFavs(LNN_j.data.map(function (LNN_f) { return LNN_f.city; }));
+            } else {
+                console.warn('[LNN_profile] 收藏接口未返回数据，回退本地：' + LNN_j.msg);
+                LNN_renderFavs(null);
+            }
+        })
+        .catch(function (LNN_e) {
+            console.error('[LNN_profile] 收藏接口请求失败，回退本地：', LNN_e);
+            LNN_renderFavs(null);
+        });
+}
+
+/**
+ * 功能：渲染收藏城市网格（传入 LNN_list 则渲染接口数据，否则渲染本地收藏；
+ *       卡片点击跳详情，× 按钮删除收藏）
+ */
+function LNN_renderFavs(LNN_list) {
+    var LNN_favs = Array.isArray(LNN_list) ? LNN_list : LNN_getFavs();
     var LNN_html = '';
     if (LNN_favs.length === 0) {
         LNN_html = '<p class="LNN_fav_empty">还没有收藏城市，点击下方添加吧</p>';
@@ -103,19 +130,43 @@ function LNN_renderFavs() {
     }
     var LNN_grid = document.getElementById('LNN_favGrid');
     LNN_grid.innerHTML = LNN_html;
+    console.log('[LNN_profile] 收藏渲染：' + LNN_favs.join(','));
+}
 
-    // 事件委托：删除收藏（阻止跳详情）
+/**
+ * 功能：删除收藏（事件委托，只绑定一次）：登录用户调 DELETE /api/lnn_fav 入库后重载，
+ *       游客写 localStorage 后重渲染
+ */
+function LNN_initFavDel() {
+    var LNN_grid = document.getElementById('LNN_favGrid');
     LNN_grid.addEventListener('click', function (LNN_e) {
         var LNN_del = LNN_e.target.closest('.LNN_fav_del');
-        if (LNN_del) {
-            LNN_e.preventDefault();
-            LNN_e.stopPropagation();
-            var LNN_city = LNN_del.getAttribute('data-city');
+        if (!LNN_del) { return; }
+        LNN_e.preventDefault();
+        LNN_e.stopPropagation();
+        var LNN_city = LNN_del.getAttribute('data-city');
+        var LNN_state = LNN_getLoginState();
+        if (LNN_state && LNN_state.user && LNN_state.user.username) {
+            fetch('/api/lnn_fav', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user: LNN_state.user.username, city: LNN_city })
+            }).then(function (LNN_r) { return LNN_r.json(); })
+              .then(function (LNN_j) {
+                  console.log('[LNN_profile] 取消收藏响应：', LNN_j);
+                  LNN_toast(LNN_j.code === 0 ? '已取消收藏 ' + LNN_city : LNN_j.msg);
+                  LNN_loadFavs();
+              })
+              .catch(function (LNN_e) {
+                  console.error('[LNN_profile] 取消收藏请求失败：', LNN_e);
+                  LNN_toast('网络异常，取消收藏失败');
+              });
+        } else {
             var LNN_rest = LNN_getFavs().filter(function (LNN_c) { return LNN_c !== LNN_city; });
             localStorage.setItem('LNN_favs', JSON.stringify(LNN_rest));
-            LNN_renderFavs();
+            LNN_renderFavs(null);
             LNN_toast('已取消收藏 ' + LNN_city);
-            console.log('[LNN_profile] 取消收藏：' + LNN_city + '，剩余：' + LNN_rest.join(','));
+            console.log('[LNN_profile] 游客取消收藏：' + LNN_city + '，剩余：' + LNN_rest.join(','));
         }
     });
 }
@@ -139,7 +190,8 @@ function LNN_initLogout() {
 function LNN_initProfilePage() {
     console.log('[LNN_profile] 个人中心初始化');
     LNN_renderUser();
-    LNN_renderFavs();
+    LNN_initFavDel();
+    LNN_loadFavs();
     LNN_initLogout();
 }
 

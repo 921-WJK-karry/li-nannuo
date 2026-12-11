@@ -1,0 +1,54 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-11 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-添加桌面小组件（二级页面：风格选项卡、小组件预览卡、立即添加按钮）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-添加桌面小组件 24002120324 李南诺</title>
+    <link rel="stylesheet" href="css/LNN_widget.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头：状态栏 + 返回/标题/如何添加 -->
+    <header class="LNN_wg_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">10:44</span>
+            <span class="LNN_status_icons">
+                <b class="LNN_st_4g">4G</b>
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">89</span>
+            </span>
+        </div>
+        <div class="LNN_wg_nav">
+            <button class="LNN_wg_back" id="LNN_wgBack" aria-label="返回">
+                <svg viewBox="0 0 24 24" class="LNN_svg"><path d="M15 4 7 12l8 8" fill="none" stroke="#1c2b3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <h1 class="LNN_wg_title">添加桌面小组件</h1>
+            <a class="LNN_wg_how" href="javascript:void(0)" id="LNN_wgHow">如何添加</a>
+        </div>
+
+        <!-- 风格选项卡 -->
+        <nav class="LNN_wg_tabs" id="LNN_wgTabs">
+            <button class="LNN_wg_tab LNN_wg_tab_on" data-type="hot">热门</button>
+            <button class="LNN_wg_tab" data-type="semi">半透明</button>
+            <button class="LNN_wg_tab" data-type="ink">水墨</button>
+            <button class="LNN_wg_tab" data-type="lake">湖畔</button>
+            <button class="LNN_wg_tab" data-type="grass">草地</button>
+        </nav>
+    </header>
+
+    <!-- 小组件卡片列表（接口数据驱动渲染） -->
+    <main class="LNN_wg_main" id="LNN_wgList"></main>
+
+    <!-- 全局轻提示 -->
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+
+<script src="js/LNN_widget.js"></script>
+</body>
+</html>

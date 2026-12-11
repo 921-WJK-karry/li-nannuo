@@ -815,7 +815,63 @@ async function LNN_ensureCityTable() {
     }
 }
 // 收藏表依赖城市表先建好（种子按城市名查 id），串行执行避免竞态
-LNN_ensureCityTable().then(LNN_ensureFavoriteTable);
+LNN_ensureCityTable().then(LNN_ensureFavoriteTable).then(LNN_ensureWidgetTable);
+
+/**
+ * 功能：启动时确保 LNN_widget 表存在，空表时插入 10 条小组件种子数据（添加桌面小组件页）
+ */
+async function LNN_ensureWidgetTable() {
+    try {
+        await LNN_pool.query(
+            'CREATE TABLE IF NOT EXISTS LNN_widget (' +
+            'LNN_id INT AUTO_INCREMENT PRIMARY KEY,' +
+            'LNN_name VARCHAR(50) NOT NULL,' +
+            'LNN_style VARCHAR(20) NOT NULL COMMENT "semi/ink/lake/grass",' +
+            'LNN_size VARCHAR(10) NOT NULL COMMENT "4x2/4x1",' +
+            'LNN_usage DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT "使用人数（万人）",' +
+            'LNN_city VARCHAR(50) NOT NULL,' +
+            'LNN_date_text VARCHAR(30) NOT NULL,' +
+            'LNN_week_text VARCHAR(10) NOT NULL,' +
+            'LNN_lunar_text VARCHAR(30) NOT NULL,' +
+            'LNN_weather VARCHAR(30) NOT NULL,' +
+            'LNN_temp VARCHAR(20) NOT NULL,' +
+            'LNN_forecasts TEXT DEFAULT NULL COMMENT "3日预报JSON，NULL表示无预报条",' +
+            'LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP' +
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        );
+        const [LNN_rows] = await LNN_pool.query('SELECT COUNT(*) AS cnt FROM LNN_widget');
+        if (LNN_rows[0].cnt === 0) {
+            const LNN_wgSeeds = [
+                ['半透明4x2', 'semi', '4x2', 1889.58, '乌鲁木齐', '8月24日', '周六', '七月廿一', '多云转晴', '20~26°',
+                 '[{"day":"明天","icon":"🌧️","temp":"26~29°"},{"day":"周一","icon":"☀️","temp":"26~32°"},{"day":"周二","icon":"🌧️","temp":"27~34°"}]'],
+                ['半透明4x1', 'semi', '4x1', 309.34, '乌鲁木齐', '8月24日', '周六', '七月廿一', '多云转晴', '20~26°', null],
+                ['半透明4x2Pro', 'semi', '4x2', 625.94, '乌鲁木齐', '8月24日', '周六', '七月廿一', '多云转晴', '20~26°', null],
+                ['半透明4x2青春版', 'semi', '4x2', 96.21, '北京', '12月11日', '周五', '冬月廿二', '晴', '-3~4°',
+                 '[{"day":"明天","icon":"☀️","temp":"-4~3°"},{"day":"周六","icon":"🌤️","temp":"-3~5°"},{"day":"周二","icon":"⛅","temp":"-2~6°"}]'],
+                ['水墨4x2', 'ink', '4x2', 452.10, '杭州', '12月11日', '周五', '冬月廿二', '小雨', '8~12°',
+                 '[{"day":"明天","icon":"☁️","temp":"7~11°"},{"day":"周六","icon":"🌤️","temp":"6~12°"},{"day":"周日","icon":"☀️","temp":"5~13°"}]'],
+                ['水墨4x1', 'ink', '4x1', 158.77, '成都', '12月11日', '周五', '冬月廿二', '阴', '10~14°', null],
+                ['湖畔4x2', 'lake', '4x2', 287.45, '上海', '12月11日', '周五', '冬月廿二', '多云', '6~13°',
+                 '[{"day":"明天","icon":"🌤️","temp":"5~12°"},{"day":"周六","icon":"☀️","temp":"4~11°"},{"day":"周日","icon":"⛅","temp":"5~12°"}]'],
+                ['湖畔4x1', 'lake', '4x1', 74.32, '广州', '12月11日', '周五', '冬月廿二', '晴', '15~24°', null],
+                ['草地4x2', 'grass', '4x2', 203.66, '西安', '12月11日', '周五', '冬月廿二', '晴转多云', '0~9°',
+                 '[{"day":"明天","icon":"⛅","temp":"-1~8°"},{"day":"周六","icon":"☁️","temp":"-2~6°"},{"day":"周日","icon":"🌤️","temp":"-1~7°"}]'],
+                ['草地4x1', 'grass', '4x1', 51.08, '沈阳', '12月11日', '周五', '冬月廿二', '小雪', '-10~-2°', null]
+            ];
+            for (const LNN_s of LNN_wgSeeds) {
+                await LNN_pool.query(
+                    'INSERT INTO LNN_widget (LNN_name, LNN_style, LNN_size, LNN_usage, LNN_city, LNN_date_text, LNN_week_text, LNN_lunar_text, LNN_weather, LNN_temp, LNN_forecasts) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                    LNN_s
+                );
+            }
+            console.log('[LNN_server] LNN_widget 表已建立并插入 ' + LNN_wgSeeds.length + ' 条小组件数据');
+        } else {
+            console.log('[LNN_server] LNN_widget 表已存在（' + LNN_rows[0].cnt + ' 条）');
+        }
+    } catch (LNN_e) {
+        console.error('[LNN_server] LNN_widget 表初始化失败：' + LNN_e.message);
+    }
+}
 
 /**
  * 功能：把数据库城市行转换为前台所需的完整对象（列表字段 + 详情字段 + 生活指数）
@@ -1074,6 +1130,185 @@ LNN_app.post('/api/lnn_setting', async function (LNN_req, LNN_res) {
     } catch (LNN_e) {
         console.error('[LNN_setting] 保存设置异常：' + LNN_e.message);
         LNN_res.json({ code: 3, msg: '设置保存失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：全国空气质量排行榜接口：全部城市按 AQI 升序排名（含最好/最差城市）
+ * 路由：GET /api/lnn_air_rank
+ */
+LNN_app.get('/api/lnn_air_rank', async function (LNN_req, LNN_res) {
+    try {
+        // 优先读全国排名表 LNN_air_rank（180 城，与截图排名一致），为空回退 LNN_city
+        let [LNN_rows] = await LNN_pool.query('SELECT LNN_city, LNN_province, LNN_aqi, LNN_level FROM LNN_air_rank ORDER BY LNN_aqi ASC, LNN_id ASC');
+        let LNN_src = '全国排名表';
+        if (!LNN_rows.length) {
+            LNN_src = '城市表';
+            LNN_rows = (await LNN_pool.query('SELECT LNN_name AS LNN_city, LNN_province, LNN_aqi, LNN_aqi_text AS LNN_level FROM LNN_city ORDER BY LNN_aqi ASC, LNN_id ASC'))[0];
+        }
+        const LNN_list = LNN_rows.map(function (LNN_r, LNN_i) {
+            return { rank: LNN_i + 1, city: LNN_r.LNN_city, province: LNN_r.LNN_province, aqi: LNN_r.LNN_aqi, level: LNN_r.LNN_level };
+        });
+        console.log('[LNN_air] 排行榜接口：共 ' + LNN_list.length + ' 城（来源 ' + LNN_src + '），最优 ' + LNN_list[0].city + ' / 最差 ' + LNN_list[LNN_list.length - 1].city);
+        LNN_res.json({ code: 0, msg: 'ok', data: { best: LNN_list[0], worst: LNN_list[LNN_list.length - 1], list: LNN_list } });
+    } catch (LNN_e) {
+        console.error('[LNN_air] 排行榜接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '排行榜查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：首页热门城市接口：返回 6 个热门城市的当前天气（LNN_city 表驱动）
+ * 路由：GET /api/lnn_hot_city
+ */
+LNN_app.get('/api/lnn_hot_city', async function (LNN_req, LNN_res) {
+    try {
+        const [LNN_rows] = await LNN_pool.query("SELECT LNN_name, LNN_icon, LNN_weather, LNN_low, LNN_high FROM LNN_city WHERE LNN_name IN ('北京','上海','广州','成都','杭州','西安') ORDER BY FIELD(LNN_name,'北京','上海','广州','成都','杭州','西安')");
+        const LNN_list = LNN_rows.map(function (LNN_r) {
+            return { city: LNN_r.LNN_name, icon: LNN_r.LNN_icon, weather: LNN_r.LNN_weather, temp: LNN_r.LNN_low + '~' + LNN_r.LNN_high + '°' };
+        });
+        console.log('[LNN_city] 热门城市接口：返回 ' + LNN_list.length + ' 城');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_list });
+    } catch (LNN_e) {
+        console.error('[LNN_city] 热门城市接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '热门城市查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：节日节气接口：按选项卡类型返回数据（legal 法定节假日 / jieqi 节气 / other 其他节日）
+ * 路由：GET /api/lnn_festival?type=legal
+ */
+LNN_app.get('/api/lnn_festival', async function (LNN_req, LNN_res) {
+    const LNN_type = String(LNN_req.query.type || 'legal').trim();
+    if (['legal', 'jieqi', 'other'].indexOf(LNN_type) === -1) {
+        return LNN_res.json({ code: 1, msg: 'type 仅支持 legal/jieqi/other', data: null });
+    }
+    try {
+        const [LNN_rows] = await LNN_pool.query("SELECT DATE_FORMAT(LNN_date_sort, '%Y-%m-%d') AS LNN_date_sort, LNN_name, LNN_date_text, LNN_lunar_text, LNN_holiday_text, LNN_days_text, LNN_swap_text FROM LNN_festival WHERE LNN_type = ? ORDER BY LNN_date_sort ASC", [LNN_type]);
+        console.log('[LNN_festival] 节日接口：type=' + LNN_type + '（' + LNN_rows.length + ' 条）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_rows });
+    } catch (LNN_e) {
+        console.error('[LNN_festival] 节日接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '节日查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：前台收藏列表接口：按用户名解析 user_id，联查返回收藏城市名列表
+ * 路由：GET /api/lnn_fav?user=linannuo
+ */
+LNN_app.get('/api/lnn_fav', async function (LNN_req, LNN_res) {
+    const LNN_user = String(LNN_req.query.user || '').trim();
+    if (!LNN_user) { return LNN_res.json({ code: 1, msg: 'user 不能为空', data: null }); }
+    try {
+        const [LNN_u] = await LNN_pool.query('SELECT LNN_user_id FROM lnn_user WHERE LNN_username = ? LIMIT 1', [LNN_user]);
+        if (!LNN_u.length) { return LNN_res.json({ code: 2, msg: '用户不存在', data: null }); }
+        const [LNN_rows] = await LNN_pool.query(
+            'SELECT c.LNN_name AS city, f.LNN_remark FROM LNN_favorite_city f ' +
+            'LEFT JOIN LNN_city c ON f.LNN_city_id = c.LNN_id ' +
+            'WHERE f.LNN_user_id = ? ORDER BY f.LNN_fav_id ASC',
+            [LNN_u[0].LNN_user_id]
+        );
+        const LNN_list = LNN_rows.filter(function (LNN_r) { return LNN_r.city; }).map(function (LNN_r) {
+            return { city: LNN_r.city, remark: LNN_r.remark || '' };
+        });
+        console.log('[LNN_fav] 收藏列表：用户 ' + LNN_user + '（' + LNN_list.length + ' 条）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_list });
+    } catch (LNN_e) {
+        console.error('[LNN_fav] 收藏列表异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '收藏查询失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：前台收藏新增接口：按用户名/城市名解析 id 后写入 LNN_favorite_city（重复收藏返回 code 2）
+ * 路由：POST /api/lnn_fav  body: { user: 'linannuo', city: '北京' }
+ */
+LNN_app.post('/api/lnn_fav', async function (LNN_req, LNN_res) {
+    const LNN_b = LNN_req.body || {};
+    const LNN_user = String(LNN_b.user || '').trim();
+    const LNN_city = String(LNN_b.city || '').trim();
+    if (!LNN_user || !LNN_city) { return LNN_res.json({ code: 1, msg: 'user 和 city 不能为空', data: null }); }
+    try {
+        const [LNN_u] = await LNN_pool.query('SELECT LNN_user_id FROM lnn_user WHERE LNN_username = ? LIMIT 1', [LNN_user]);
+        if (!LNN_u.length) { return LNN_res.json({ code: 2, msg: '用户不存在，请先登录', data: null }); }
+        const [LNN_c] = await LNN_pool.query('SELECT LNN_id FROM LNN_city WHERE LNN_name = ? LIMIT 1', [LNN_city]);
+        if (!LNN_c.length) { return LNN_res.json({ code: 2, msg: '城市不存在：' + LNN_city, data: null }); }
+        const [LNN_dup] = await LNN_pool.query(
+            'SELECT LNN_fav_id FROM LNN_favorite_city WHERE LNN_user_id = ? AND LNN_city_id = ? LIMIT 1',
+            [LNN_u[0].LNN_user_id, LNN_c[0].LNN_id]
+        );
+        if (LNN_dup.length) { return LNN_res.json({ code: 2, msg: '该城市已在收藏中', data: null }); }
+        const [LNN_r] = await LNN_pool.query(
+            'INSERT INTO LNN_favorite_city (LNN_user_id, LNN_city_id, LNN_remark) VALUES (?,?,?)',
+            [LNN_u[0].LNN_user_id, LNN_c[0].LNN_id, null]
+        );
+        console.log('[LNN_fav] 新增收藏：用户 ' + LNN_user + ' → 城市 ' + LNN_city + '（id=' + LNN_r.insertId + '）');
+        LNN_res.json({ code: 0, msg: '收藏成功', data: { id: LNN_r.insertId } });
+    } catch (LNN_e) {
+        console.error('[LNN_fav] 新增收藏异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '收藏失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：前台收藏删除接口：按用户名/城市名解析 id 后删除 LNN_favorite_city 记录
+ * 路由：DELETE /api/lnn_fav  body: { user: 'linannuo', city: '北京' }
+ */
+LNN_app.delete('/api/lnn_fav', async function (LNN_req, LNN_res) {
+    const LNN_b = LNN_req.body || {};
+    const LNN_user = String(LNN_b.user || '').trim();
+    const LNN_city = String(LNN_b.city || '').trim();
+    if (!LNN_user || !LNN_city) { return LNN_res.json({ code: 1, msg: 'user 和 city 不能为空', data: null }); }
+    try {
+        const [LNN_u] = await LNN_pool.query('SELECT LNN_user_id FROM lnn_user WHERE LNN_username = ? LIMIT 1', [LNN_user]);
+        if (!LNN_u.length) { return LNN_res.json({ code: 2, msg: '用户不存在，请先登录', data: null }); }
+        const [LNN_c] = await LNN_pool.query('SELECT LNN_id FROM LNN_city WHERE LNN_name = ? LIMIT 1', [LNN_city]);
+        if (!LNN_c.length) { return LNN_res.json({ code: 2, msg: '城市不存在：' + LNN_city, data: null }); }
+        const [LNN_r] = await LNN_pool.query(
+            'DELETE FROM LNN_favorite_city WHERE LNN_user_id = ? AND LNN_city_id = ?',
+            [LNN_u[0].LNN_user_id, LNN_c[0].LNN_id]
+        );
+        if (!LNN_r.affectedRows) { return LNN_res.json({ code: 2, msg: '该城市不在收藏中', data: null }); }
+        console.log('[LNN_fav] 取消收藏：用户 ' + LNN_user + ' → 城市 ' + LNN_city);
+        LNN_res.json({ code: 0, msg: '已取消收藏', data: null });
+    } catch (LNN_e) {
+        console.error('[LNN_fav] 取消收藏异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '取消收藏失败：' + LNN_e.message, data: null });
+    }
+});
+
+/**
+ * 功能：桌面小组件接口：按风格返回小组件卡片数据（hot 热门=全部按使用人数降序）
+ * 路由：GET /api/lnn_widget?type=hot|semi|ink|lake|grass
+ */
+LNN_app.get('/api/lnn_widget', async function (LNN_req, LNN_res) {
+    const LNN_type = String(LNN_req.query.type || 'hot').trim();
+    if (['hot', 'semi', 'ink', 'lake', 'grass'].indexOf(LNN_type) === -1) {
+        return LNN_res.json({ code: 1, msg: 'type 仅支持 hot/semi/ink/lake/grass', data: null });
+    }
+    try {
+        const [LNN_rows] = LNN_type === 'hot'
+            ? await LNN_pool.query('SELECT * FROM LNN_widget ORDER BY LNN_usage DESC')
+            : await LNN_pool.query('SELECT * FROM LNN_widget WHERE LNN_style = ? ORDER BY LNN_usage DESC', [LNN_type]);
+        const LNN_list = LNN_rows.map(function (LNN_r) {
+            var LNN_fc = null;
+            if (LNN_r.LNN_forecasts) {
+                try { LNN_fc = JSON.parse(LNN_r.LNN_forecasts); } catch (LNN_e) { LNN_fc = null; }
+            }
+            return {
+                name: LNN_r.LNN_name, style: LNN_r.LNN_style, size: LNN_r.LNN_size,
+                usage: String(LNN_r.LNN_usage), city: LNN_r.LNN_city,
+                dateText: LNN_r.LNN_date_text, week: LNN_r.LNN_week_text, lunar: LNN_r.LNN_lunar_text,
+                weather: LNN_r.LNN_weather, temp: LNN_r.LNN_temp, forecasts: LNN_fc || []
+            };
+        });
+        console.log('[LNN_widget] 小组件接口：type=' + LNN_type + '（' + LNN_list.length + ' 条）');
+        LNN_res.json({ code: 0, msg: 'ok', data: LNN_list });
+    } catch (LNN_e) {
+        console.error('[LNN_widget] 小组件接口异常：' + LNN_e.message);
+        LNN_res.json({ code: 3, msg: '小组件查询失败：' + LNN_e.message, data: null });
     }
 });
 

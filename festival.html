@@ -1,0 +1,54 @@
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-11 | 大模型：GLM-5.3-Flash
+  功能名称：准点天气-节日节气页（三级页面：节气/法定节假日/其他节日选项卡、节日倒计时、假期调休明细）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>准点天气-节日节气 24002120324 李南诺</title>
+    <link rel="stylesheet" href="css/LNN_festival.css">
+    <link rel="stylesheet" href="fonts/iconfont.css">
+</head>
+<body>
+<div class="LNN_app">
+
+    <!-- 页头：状态栏 + 红色导航 -->
+    <header class="LNN_fv_head">
+        <div class="LNN_statusbar">
+            <span class="LNN_status_time">2:00</span>
+            <span class="LNN_status_icons">
+                <b class="LNN_st_4g">4G</b>
+                <span class="LNN_st_signal"><i></i><i></i><i></i><i></i></span>
+                <span class="LNN_st_battery">100</span>
+            </span>
+        </div>
+        <div class="LNN_fv_nav">
+            <a class="LNN_fv_back" href="calendar.html" aria-label="返回">
+                <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <h1 class="LNN_fv_title">节日节气</h1>
+            <span class="LNN_fv_nav_pad"></span>
+        </div>
+        <!-- 三个选项卡 -->
+        <nav class="LNN_fv_tabs" id="LNN_fvTabs">
+            <button class="LNN_fv_tab" data-type="jieqi">节气</button>
+            <button class="LNN_fv_tab LNN_fv_tab_on" data-type="legal">法定节假日</button>
+            <button class="LNN_fv_tab" data-type="other">其他节日</button>
+        </nav>
+    </header>
+
+    <main class="LNN_fv_main">
+        <p class="LNN_fv_year" id="LNN_fvYear">2027年</p>
+        <!-- 节日卡片列表（数据库驱动 + 动态倒计时） -->
+        <div class="LNN_fv_list" id="LNN_fvList"></div>
+        <p class="LNN_fv_empty" id="LNN_fvEmpty" style="display:none">数据加载失败，请稍后重试</p>
+    </main>
+
+    <div class="LNN_toast" id="LNN_toast"></div>
+</div>
+<script src="js/LNN_festival.js"></script>
+</body>
+</html>

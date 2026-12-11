@@ -587,3 +587,98 @@ INSERT INTO LNN_user_setting (LNN_username,LNN_air_notify) VALUES ('zhangwei',1)
 ```
 
 > 说明：三表支撑万年历/空气质量/设置页接口化（接口 26~29）；完整数据见 backend/24002120324-linannuo.sql。
+
+
+## 记录 10（2026-12-11 | GLM-5.3-Flash）：全国空气质量排名表
+
+```sql
+CREATE TABLE IF NOT EXISTS LNN_air_rank (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_city VARCHAR(30) NOT NULL,
+  LNN_province VARCHAR(30) NOT NULL,
+  LNN_aqi INT NOT NULL,
+  LNN_level VARCHAR(10) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+### 测试数据（180 城，AQI 升序还原原型截图）
+
+```sql
+-- 第1名（空气最好城市）：东方 海南省 6 优
+INSERT INTO LNN_air_rank (LNN_city,LNN_province,LNN_aqi,LNN_level) VALUES ('东方','海南省',6,'优');
+-- 第2~155名：154 个真实城市 AQI 8~38 递增（拉萨/昆明/海口/深圳/厦门/青岛/哈尔滨/广州/杭州/上海/北京等）
+-- 第156~170名：与原型截图逐行一致
+INSERT INTO LNN_air_rank (LNN_city,LNN_province,LNN_aqi,LNN_level) VALUES
+ ('日喀则','西藏',39,'优'),('文山','云南',39,'优'),('张家界','湖南',39,'优'),('鄂尔多斯','内蒙古',39,'优'),('大连','辽宁省',40,'优'),
+ ('黄冈','湖北',40,'优'),('抚州','江西',40,'优'),('甘南','甘肃',41,'优'),('西安','陕西',41,'优'),('六盘水','贵州',42,'优'),
+ ('怒江','云南',42,'优'),('屏东','台湾',42,'优'),('乌海','内蒙古',43,'优'),('石嘴山','宁夏',43,'优'),('平凉','甘肃',43,'优');
+-- 第171~179名：台州44/淄博55/保定68/武汉86/成都95/太原104/沈阳118/郑州126/邯郸130
+-- 第180名（空气最差城市）：鞍山 辽宁省 140 轻度污染
+INSERT INTO LNN_air_rank (LNN_city,LNN_province,LNN_aqi,LNN_level) VALUES ('鞍山','辽宁省',140,'轻度污染');
+```
+
+> 说明：支撑 air_rank.html 全国空气质量排行榜（接口 30 优先读本表）；完整 180 条见 backend/24002120324-linannuo.sql。
+
+
+## 记录 11（2026-12-11 | GLM-5.3-Flash）：节日节气表
+
+```sql
+CREATE TABLE IF NOT EXISTS LNN_festival (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_type VARCHAR(10) NOT NULL,
+  LNN_name VARCHAR(20) NOT NULL,
+  LNN_date_text VARCHAR(20) NOT NULL,
+  LNN_lunar_text VARCHAR(30) DEFAULT '',
+  LNN_holiday_text VARCHAR(60) DEFAULT '',
+  LNN_days_text VARCHAR(20) DEFAULT '',
+  LNN_swap_text VARCHAR(80) DEFAULT '',
+  LNN_date_sort DATE NOT NULL,
+  UNIQUE KEY uk_type_date (LNN_type, LNN_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+### 测试数据（法定 7 + 节气 24 + 其他 9 = 40 条）
+
+```sql
+-- 法定节假日（2027年，与原型截图逐行一致）
+INSERT INTO LNN_festival (LNN_type,LNN_name,LNN_date_text,LNN_lunar_text,LNN_holiday_text,LNN_days_text,LNN_swap_text,LNN_date_sort) VALUES
+ ('legal','元旦','1月1日','农历冬月廿四','1月1日-1月3日','共3天','','2027-01-01'),
+ ('legal','春节','2月6日','农历正月初一','2月5日-2月13日','共9天','调休：1月31日(周日)、2月14日(周日)上班','2027-02-06'),
+ ('legal','清明节','4月5日','农历二月廿九','4月3日-4月5日','共3天','','2027-04-05'),
+ ('legal','劳动节','5月1日','农历三月廿五','5月1日-5月5日','共5天','调休：5月8日(周六)上班','2027-05-01'),
+ ('legal','端午节','6月9日','农历五月初五','6月9日','共1天','','2027-06-09'),
+ ('legal','中秋节','9月15日','农历八月十五','9月15日','共1天','','2027-09-15'),
+ ('legal','国庆节','10月1日','农历九月初二','10月1日-10月7日','共7天','调休：9月26日(周日)、10月9日(周六)上班','2027-10-01');
+-- 节气 24 条（小寒1月5日~冬至12月22日）与其他节日 9 条（情人节~圣诞节）同结构插入，见导出文件
+```
+
+> 说明：支撑 festival.html 节日节气页（接口 32）；完整 40 条见 backend/24002120324-linannuo.sql。
+
+-- ============ 2026-12-11 添加桌面小组件页（LNN_widget 表，接口36） ============
+CREATE TABLE IF NOT EXISTS LNN_widget (
+  LNN_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_name VARCHAR(50) NOT NULL,
+  LNN_style VARCHAR(20) NOT NULL COMMENT 'semi/ink/lake/grass',
+  LNN_size VARCHAR(10) NOT NULL COMMENT '4x2/4x1',
+  LNN_usage DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '使用人数（万人）',
+  LNN_city VARCHAR(50) NOT NULL,
+  LNN_date_text VARCHAR(30) NOT NULL,
+  LNN_week_text VARCHAR(10) NOT NULL,
+  LNN_lunar_text VARCHAR(30) NOT NULL,
+  LNN_weather VARCHAR(30) NOT NULL,
+  LNN_temp VARCHAR(20) NOT NULL,
+  LNN_forecasts TEXT DEFAULT NULL COMMENT '3日预报JSON，NULL表示无预报条',
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO LNN_widget (LNN_name, LNN_style, LNN_size, LNN_usage, LNN_city, LNN_date_text, LNN_week_text, LNN_lunar_text, LNN_weather, LNN_temp, LNN_forecasts) VALUES
+('半透明4x2','semi','4x2',1889.58,'乌鲁木齐','8月24日','周六','七月廿一','多云转晴','20~26°','[{"day":"明天","icon":"🌧️","temp":"26~29°"},{"day":"周一","icon":"☀️","temp":"26~32°"},{"day":"周二","icon":"🌧️","temp":"27~34°"}]'),
+('半透明4x1','semi','4x1',309.34,'乌鲁木齐','8月24日','周六','七月廿一','多云转晴','20~26°',NULL),
+('半透明4x2Pro','semi','4x2',625.94,'乌鲁木齐','8月24日','周六','七月廿一','多云转晴','20~26°',NULL),
+('半透明4x2青春版','semi','4x2',96.21,'北京','12月11日','周五','冬月廿二','晴','-3~4°','[{"day":"明天","icon":"☀️","temp":"-4~3°"},{"day":"周六","icon":"🌤️","temp":"-3~5°"},{"day":"周二","icon":"⛅","temp":"-2~6°"}]'),
+('水墨4x2','ink','4x2',452.10,'杭州','12月11日','周五','冬月廿二','小雨','8~12°','[{"day":"明天","icon":"☁️","temp":"7~11°"},{"day":"周六","icon":"🌤️","temp":"6~12°"},{"day":"周日","icon":"☀️","temp":"5~13°"}]'),
+('水墨4x1','ink','4x1',158.77,'成都','12月11日','周五','冬月廿二','阴','10~14°',NULL),
+('湖畔4x2','lake','4x2',287.45,'上海','12月11日','周五','冬月廿二','多云','6~13°','[{"day":"明天","icon":"🌤️","temp":"5~12°"},{"day":"周六","icon":"☀️","temp":"4~11°"},{"day":"周日","icon":"⛅","temp":"5~12°"}]'),
+('湖畔4x1','lake','4x1',74.32,'广州','12月11日','周五','冬月廿二','晴','15~24°',NULL),
+('草地4x2','grass','4x2',203.66,'西安','12月11日','周五','冬月廿二','晴转多云','0~9°','[{"day":"明天","icon":"⛅","temp":"-1~8°"},{"day":"周六","icon":"☁️","temp":"-2~6°"},{"day":"周日","icon":"🌤️","temp":"-1~7°"}]'),
+('草地4x1','grass','4x1',51.08,'沈阳','12月11日','周五','冬月廿二','小雪','-10~-2°',NULL);
